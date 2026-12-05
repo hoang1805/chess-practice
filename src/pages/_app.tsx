@@ -5,9 +5,11 @@ import "@fontsource/roboto/700.css";
 import { AppProps } from "next/app";
 import Layout from "@/sections/layout";
 import OfflineBanner from "@/sections/layout/offlineBanner";
+import { registerIcons } from "@/lib/icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClient = new QueryClient();
+registerIcons();
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   return (
