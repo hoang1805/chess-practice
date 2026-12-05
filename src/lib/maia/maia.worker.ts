@@ -6,13 +6,18 @@ let maia: Maia3 | null = null;
 let loading: Promise<void> | null = null;
 
 const load = (base: string) => {
-  maia ??= new Maia3({
-    variant: "5m",
-    url: `${base}/models/maia3_5m.onnx`,
-    wasmPaths: `${base}/ort/`,
-    numThreads: 1, // GitHub Pages can't send COOP/COEP, so no SharedArrayBuffer
-  });
-  loading ??= maia.load();
+  // Fetch the model ourselves (served by our service worker) so maia3-js doesn't keep a second 22 MB copy.
+  loading ??= fetch(`${base}/models/maia3_5m.onnx`)
+    .then((r) => r.arrayBuffer())
+    .then((modelBytes) => {
+      maia = new Maia3({
+        variant: "5m",
+        modelBytes,
+        wasmPaths: `${base}/ort/`,
+        numThreads: 1, // GitHub Pages can't send COOP/COEP, so no SharedArrayBuffer
+      });
+      return maia.load();
+    });
   return loading;
 };
 

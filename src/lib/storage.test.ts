@@ -4,6 +4,8 @@ import { updateRating } from "./rating";
 import { startClock } from "./clock";
 import {
   ActiveGame,
+  applyEstimate,
+  setPendingEstimate,
   loadActiveGame,
   loadProfile,
   recordRatedResult,
@@ -58,4 +60,15 @@ test("corrupt storage falls back to defaults", () => {
   localStorage.setItem("cp:active-game", "[1,2");
   expect(loadProfile().rating).toBe(800);
   expect(loadActiveGame()).toBeNull();
+});
+
+test("a reviewed rated game stores its per-game estimate once", () => {
+  saveProfile(recordRatedResult(loadProfile(), BOTS[1], 1));
+  setPendingEstimate({ gameId: 7, historyIndex: 0, color: "b" });
+  applyEstimate(8, { white: 1000, black: 1500 }); // other game: ignored
+  expect(loadProfile().history[0].estimatedElo).toBeUndefined();
+  applyEstimate(7, { white: 1000, black: 1500.4 });
+  expect(loadProfile().history[0].estimatedElo).toBe(1500);
+  applyEstimate(7, { white: 1000, black: 900 }); // pending cleared: no overwrite
+  expect(loadProfile().history[0].estimatedElo).toBe(1500);
 });

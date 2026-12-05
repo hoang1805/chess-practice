@@ -19,6 +19,8 @@ import { Icon } from "@iconify/react";
 import EngineSettingsButton from "@/sections/engineSettings/engineSettingsButton";
 import GraphTab from "@/sections/analysis/panelBody/graphTab";
 import { PageTitle } from "@/components/pageTitle";
+import { useGameDatabase } from "@/hooks/useGameDatabase";
+import { applyEstimate } from "@/lib/storage";
 
 export default function GameAnalysis() {
   const theme = useTheme();
@@ -26,6 +28,14 @@ export default function GameAnalysis() {
   const isLgOrGreater = useMediaQuery(theme.breakpoints.up("lg"));
 
   const gameEval = useAtomValue(gameEvalAtom);
+  const { gameFromUrl } = useGameDatabase();
+
+  // A rated game opened from the recap keeps its per-game estimate in the rating history.
+  useEffect(() => {
+    if (gameFromUrl?.id !== undefined && gameEval?.estimatedElo) {
+      applyEstimate(gameFromUrl.id, gameEval.estimatedElo);
+    }
+  }, [gameFromUrl?.id, gameEval?.estimatedElo]);
   const game = useAtomValue(gameAtom);
   const board = useAtomValue(boardAtom);
 

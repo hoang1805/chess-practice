@@ -3,7 +3,7 @@ import { asset } from "@/lib/asset";
 
 export default function Document() {
   return (
-    <Html lang="en">
+    <Html lang="vi">
       <Head>
         <link
           rel="apple-touch-icon"
@@ -28,33 +28,19 @@ export default function Document() {
           content="Luyện cờ vua: học, đánh với bot theo elo, phân tích ván đấu."
         />
 
-        {/* OG (Social networks) */}
-        <meta property="og:title" content="chesskit.org" />
+        <meta property="og:title" content="Luyện Cờ Vua" />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="chesskit.org" />
-        <meta property="og:url" content="https://chesskit.org/" />
-        <meta
-          property="og:image"
-          content="https://chesskit.org/social-networks-1200x630.png"
-        />
-        <meta
-          property="og:description"
-          content="Luyện cờ vua: học, đánh với bot theo elo, phân tích ván đấu."
-        />
 
-        {/* Twitter */}
-        <meta name="twitter:title" content="chesskit.org" />
-        <meta name="twitter:domain" content="chesskit.org" />
-        <meta name="twitter:url" content="https://chesskit.org/" />
+        {/* Installable app (PWA), incl. iOS home screen */}
+        <link rel="manifest" href={asset("/site.webmanifest")} />
+        <meta name="theme-color" content="#3B9AC6" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta
-          name="twitter:description"
-          content="Luyện cờ vua: học, đánh với bot theo elo, phân tích ván đấu."
+          name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent"
         />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:image"
-          content="https://chesskit.org/social-networks-1200x630.png"
-        />
+        <meta name="apple-mobile-web-app-title" content="Luyện Cờ" />
       </Head>
       <body>
         <Main />

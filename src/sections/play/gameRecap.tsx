@@ -13,6 +13,7 @@ import { setGameHeaders } from "@/lib/chess";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useRouter } from "next/router";
 import { formatRating } from "@/lib/rating";
+import { loadProfile, setPendingEstimate } from "@/lib/storage";
 
 export default function GameRecap() {
   const game = useAtomValue(gameAtom);
@@ -51,6 +52,13 @@ export default function GameRecap() {
       resigned: endReason === "resign" ? playerColor : undefined,
     });
     const gameId = await addGame(gameToAnalysis);
+    if (mode === "rated" && ratingChange) {
+      setPendingEstimate({
+        gameId,
+        historyIndex: loadProfile().history.length - 1,
+        color: playerColor,
+      });
+    }
 
     router.push({ pathname: "/analysis", query: { gameId } });
   };

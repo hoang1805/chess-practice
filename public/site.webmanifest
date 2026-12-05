@@ -1,19 +1,22 @@
 {
-  "name": "Chesskit",
-  "short_name": "Chesskit",
+  "name": "Luyện Cờ Vua",
+  "short_name": "Luyện Cờ",
+  "lang": "vi",
+  "start_url": "/chess-practice/",
+  "scope": "/chess-practice/",
   "icons": [
     {
-      "src": "/android-chrome-192x192.png",
+      "src": "/chess-practice/android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/android-chrome-512x512.png",
+      "src": "/chess-practice/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
   ],
-  "theme_color": "#5d9948",
+  "theme_color": "#3B9AC6",
   "background_color": "#ffffff",
   "display": "standalone"
 }

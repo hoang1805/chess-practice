@@ -73,3 +73,27 @@ export const saveActiveGame = (g: ActiveGame | null) =>
 
 export const loadActiveGame = (): ActiveGame | null =>
   read<ActiveGame>(ACTIVE_KEY);
+
+// Links the next review of a rated game to its history entry, so the per-game estimate is kept.
+type PendingEstimate = { gameId: number; historyIndex: number; color: Side };
+const PENDING_KEY = "cp:pending-estimate";
+
+export const setPendingEstimate = (p: PendingEstimate) =>
+  localStorage.setItem(PENDING_KEY, JSON.stringify(p));
+
+export const applyEstimate = (
+  gameId: number,
+  estimate: { white: number; black: number }
+) => {
+  const pending = read<PendingEstimate>(PENDING_KEY);
+  if (!pending || pending.gameId !== gameId) return;
+  const profile = loadProfile();
+  const entry = profile.history[pending.historyIndex];
+  if (entry) {
+    entry.estimatedElo = Math.round(
+      pending.color === "w" ? estimate.white : estimate.black
+    );
+    saveProfile(profile);
+  }
+  localStorage.removeItem(PENDING_KEY);
+};

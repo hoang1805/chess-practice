@@ -10,7 +10,8 @@
     "lint": "eslint --ext .ts,.tsx src/ && tsc --noEmit",
     "test": "vitest run",
     "predev": "node scripts/copy-assets.mjs",
-    "prebuild": "node scripts/copy-assets.mjs"
+    "prebuild": "node scripts/copy-assets.mjs",
+    "postbuild": "node scripts/gen-sw.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
