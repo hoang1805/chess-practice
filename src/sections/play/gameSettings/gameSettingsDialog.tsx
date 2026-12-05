@@ -1,5 +1,4 @@
-import Slider from "@/components/slider";
-import { Color, EngineName } from "@/types/enums";
+import { Color } from "@/types/enums";
 import {
   MenuItem,
   Select,
@@ -9,7 +8,6 @@ import {
   DialogContent,
   FormControl,
   InputLabel,
-  OutlinedInput,
   DialogActions,
   Typography,
   Grid2 as Grid,
@@ -17,21 +15,33 @@ import {
   FormControlLabel,
   Switch,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
 } from "@mui/material";
-import { useAtomLocalStorage } from "@/hooks/useAtomLocalStorage";
 import { useAtom, useSetAtom } from "jotai";
 import {
-  engineEloAtom,
   playerColorAtom,
   isGameInProgressAtom,
   gameAtom,
-  enginePlayNameAtom,
+  selectedBotIdAtom,
+  modeAtom,
+  timeControlAtom,
+  clockAtom,
+  endReasonAtom,
+  flaggedSideAtom,
+  ratingChangeAtom,
+  PlayMode,
 } from "../states";
 import { useChessActions } from "@/hooks/useChessActions";
 import { useState } from "react";
-import { isWasmSupported } from "@/lib/engine/shared";
-import { DEFAULT_ENGINE, ENGINE_LABELS } from "@/constants";
 import { getGameFromPgn } from "@/lib/chess";
+import { BOTS } from "@/data/bots";
+import { resumeClock, startClock } from "@/lib/clock";
+import { formatRating } from "@/lib/rating";
+import { loadProfile } from "@/lib/storage";
+
+const MINUTES = [3, 5, 10, 15, 30];
+const INCREMENTS = [0, 2, 5, 10];
 
 interface Props {
   open: boolean;
@@ -39,56 +49,48 @@ interface Props {
 }
 
 export default function GameSettingsDialog({ open, onClose }: Props) {
-  const [engineElo, setEngineElo] = useAtomLocalStorage(
-    "engine-elo",
-    engineEloAtom
-  );
-  const [engineName, setEngineName] = useAtomLocalStorage(
-    "engine-play-name",
-    enginePlayNameAtom
-  );
+  const [botId, setBotId] = useAtom(selectedBotIdAtom);
+  const [mode, setMode] = useAtom(modeAtom);
+  const [tc, setTc] = useAtom(timeControlAtom);
   const [playerColor, setPlayerColor] = useAtom(playerColorAtom);
   const setIsGameInProgress = useSetAtom(isGameInProgressAtom);
+  const setClock = useSetAtom(clockAtom);
+  const setEndReason = useSetAtom(endReasonAtom);
+  const setFlaggedSide = useSetAtom(flaggedSideAtom);
+  const setRatingChange = useSetAtom(ratingChangeAtom);
   const { reset: resetGame } = useChessActions(gameAtom);
   const [startingPositionInput, setStartingPositionInput] = useState("");
   const [parsingError, setParsingError] = useState("");
+
+  const bot = BOTS.find((b) => b.id === botId) ?? BOTS[1];
+  const botName = `${bot.name} (${bot.label}${bot.approx ? ", elo xấp xỉ" : ""})`;
 
   const handleGameStart = () => {
     setParsingError("");
 
     try {
-      const input = startingPositionInput.trim();
+      const input = mode === "practice" ? startingPositionInput.trim() : "";
       const startingFen = input.startsWith("[")
         ? getGameFromPgn(input).fen()
         : input || undefined;
 
       resetGame({
-        white: {
-          name:
-            playerColor === Color.White
-              ? "You"
-              : ENGINE_LABELS[engineName].small,
-          rating: playerColor === Color.White ? undefined : engineElo,
-        },
-        black: {
-          name:
-            playerColor === Color.Black
-              ? "You"
-              : ENGINE_LABELS[engineName].small,
-          rating: playerColor === Color.Black ? undefined : engineElo,
-        },
+        white: { name: playerColor === Color.White ? "Bạn" : botName },
+        black: { name: playerColor === Color.Black ? "Bạn" : botName },
         fen: startingFen,
       });
     } catch (error) {
       console.error(error);
-      setParsingError(
-        error instanceof Error
-          ? `${error.message} !`
-          : "Unknown error while parsing input !"
-      );
+      setParsingError("Thế cờ (FEN/PGN) không hợp lệ");
       return;
     }
 
+    setEndReason(null);
+    setFlaggedSide(null);
+    setRatingChange(null);
+    setClock(
+      mode === "rated" ? resumeClock(startClock(tc), Date.now(), "w") : null
+    );
     setIsGameInProgress(true);
     handleClose();
   };
@@ -100,58 +102,88 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
       <DialogTitle marginY={1} variant="h5">
-        Set game parameters
+        Ván mới
       </DialogTitle>
       <DialogContent sx={{ paddingBottom: 0 }}>
-        <Typography>
-          {ENGINE_LABELS[DEFAULT_ENGINE].small} is the default engine if your
-          device support its requirements. It offers the best balance between
-          speed and strength.
-        </Typography>
         <Grid
-          marginTop={4}
           container
           justifyContent="center"
           alignItems="center"
           rowGap={3}
           size={12}
         >
-          <Grid container justifyContent="center" size={12}>
-            <FormControl variant="outlined">
-              <InputLabel id="dialog-select-label">Bot's engine</InputLabel>
-              <Select
-                labelId="dialog-select-label"
-                id="dialog-select"
-                displayEmpty
-                input={<OutlinedInput label="Engine" />}
-                value={engineName}
-                onChange={(e) => setEngineName(e.target.value as EngineName)}
-                sx={{ width: 280, maxWidth: "100%" }}
-              >
-                {Object.values(EngineName).map((engine) => (
-                  <MenuItem
-                    key={engine}
-                    value={engine}
-                    disabled={!isWasmSupported()}
-                  >
-                    {ENGINE_LABELS[engine].full}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+          <ToggleButtonGroup
+            exclusive
+            value={mode}
+            onChange={(_, v: PlayMode | null) => v && setMode(v)}
+          >
+            <ToggleButton value="rated">Tính điểm</ToggleButton>
+            <ToggleButton value="practice">Luyện tập</ToggleButton>
+          </ToggleButtonGroup>
 
-          <Slider
-            label="Bot Elo rating"
-            value={engineElo}
-            setValue={setEngineElo}
-            min={1320}
-            max={3190}
-            step={10}
-            marksFilter={374}
-          />
+          <Typography variant="body2" textAlign="center" width="100%">
+            {mode === "rated"
+              ? `Có đồng hồ, không gợi ý, không đi lại. Elo hiện tại của bạn: ${formatRating(loadProfile().rating)}.`
+              : "Không tính giờ. Có nhận xét sau mỗi nước, gợi ý và đi lại."}
+          </Typography>
+
+          <FormControl fullWidth>
+            <InputLabel id="bot-select-label">Đối thủ</InputLabel>
+            <Select
+              labelId="bot-select-label"
+              label="Đối thủ"
+              value={bot.id}
+              onChange={(e) => setBotId(e.target.value)}
+            >
+              {BOTS.map((b) => (
+                <MenuItem key={b.id} value={b.id}>
+                  {b.label} · {b.name}
+                  {b.approx ? " (elo xấp xỉ)" : ""}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          {mode === "rated" && (
+            <Grid container gap={2} size={12} justifyContent="center">
+              <FormControl sx={{ minWidth: 120 }}>
+                <InputLabel id="minutes-label">Thời gian</InputLabel>
+                <Select
+                  labelId="minutes-label"
+                  label="Thời gian"
+                  value={tc.minutes}
+                  onChange={(e) =>
+                    setTc({ ...tc, minutes: Number(e.target.value) })
+                  }
+                >
+                  {MINUTES.map((m) => (
+                    <MenuItem key={m} value={m}>
+                      {m} phút
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={{ minWidth: 120 }}>
+                <InputLabel id="inc-label">Cộng mỗi nước</InputLabel>
+                <Select
+                  labelId="inc-label"
+                  label="Cộng mỗi nước"
+                  value={tc.increment}
+                  onChange={(e) =>
+                    setTc({ ...tc, increment: Number(e.target.value) })
+                  }
+                >
+                  {INCREMENTS.map((s) => (
+                    <MenuItem key={s} value={s}>
+                      +{s} giây
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+          )}
 
           <FormGroup>
             <FormControlLabel
@@ -159,37 +191,35 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
                 <Switch
                   color="default"
                   checked={playerColor === Color.White}
-                  onChange={(e) => {
-                    setPlayerColor(
-                      e.target.checked ? Color.White : Color.Black
-                    );
-                  }}
+                  onChange={(e) =>
+                    setPlayerColor(e.target.checked ? Color.White : Color.Black)
+                  }
                 />
               }
               label={
                 playerColor === Color.White
-                  ? "You play as White"
-                  : "You play as Black"
+                  ? "Bạn cầm quân Trắng"
+                  : "Bạn cầm quân Đen"
               }
             />
           </FormGroup>
 
-          <FormControl fullWidth>
-            <TextField
-              label="Optional starting position (FEN or PGN)"
-              variant="outlined"
-              multiline
-              value={startingPositionInput}
-              onChange={(e) => setStartingPositionInput(e.target.value)}
-            />
-          </FormControl>
+          {mode === "practice" && (
+            <FormControl fullWidth>
+              <TextField
+                label="Thế cờ bắt đầu (FEN hoặc PGN, không bắt buộc)"
+                variant="outlined"
+                multiline
+                value={startingPositionInput}
+                onChange={(e) => setStartingPositionInput(e.target.value)}
+              />
+            </FormControl>
+          )}
 
           {parsingError && (
-            <FormControl fullWidth>
-              <Typography color="salmon" textAlign="center" marginTop={1}>
-                {parsingError}
-              </Typography>
-            </FormControl>
+            <Typography color="salmon" textAlign="center" width="100%">
+              {parsingError}
+            </Typography>
           )}
         </Grid>
       </DialogContent>
@@ -199,10 +229,10 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
           sx={{ marginRight: 2 }}
           onClick={handleClose}
         >
-          Cancel
+          Hủy
         </Button>
         <Button variant="contained" onClick={handleGameStart}>
-          Start game
+          Bắt đầu
         </Button>
       </DialogActions>
     </Dialog>

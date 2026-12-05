@@ -1,0 +1,61 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import { BOTS } from "@/data/bots";
+import { updateRating } from "./rating";
+import { startClock } from "./clock";
+import {
+  ActiveGame,
+  loadActiveGame,
+  loadProfile,
+  recordRatedResult,
+  saveActiveGame,
+  saveProfile,
+} from "./storage";
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  });
+});
+
+test("default profile starts at Lichess 800", () => {
+  expect(loadProfile()).toEqual({ rating: 800, ratedGames: 0, history: [] });
+});
+
+test("active game round-trips including the clock", () => {
+  const g: ActiveGame = {
+    botId: BOTS[1].id,
+    playerColor: "b",
+    pgn: "1. e4 e5",
+    clock: { ...startClock({ minutes: 10, increment: 0 }), white: 590123 },
+    tc: { minutes: 10, increment: 0 },
+    mode: "rated",
+  };
+  saveActiveGame(g);
+  expect(loadActiveGame()).toEqual(g);
+  saveActiveGame(null);
+  expect(loadActiveGame()).toBeNull();
+});
+
+test("recordRatedResult updates rating, count and history", () => {
+  const p = recordRatedResult(loadProfile(), BOTS[2], 1, 1234);
+  expect(p.rating).toBe(updateRating(800, 979, 1, 0));
+  expect(p.ratedGames).toBe(1);
+  expect(p.history[0]).toMatchObject({
+    rating: p.rating,
+    botId: BOTS[2].id,
+    result: 1,
+    estimatedElo: 1234,
+  });
+  saveProfile(p);
+  expect(loadProfile()).toEqual(p);
+});
+
+test("corrupt storage falls back to defaults", () => {
+  localStorage.setItem("cp:profile", "{not json");
+  localStorage.setItem("cp:active-game", "[1,2");
+  expect(loadProfile().rating).toBe(800);
+  expect(loadActiveGame()).toBeNull();
+});

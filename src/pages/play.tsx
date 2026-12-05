@@ -6,13 +6,15 @@ import GameSettingsButton from "@/sections/play/gameSettings/gameSettingsButton"
 import { isGameInProgressAtom } from "@/sections/play/states";
 import { Grid2 as Grid } from "@mui/material";
 import { useAtomValue } from "jotai";
+import { useGameLifecycle } from "@/sections/play/useGameLifecycle";
 
 export default function Play() {
   const isGameInProgress = useAtomValue(isGameInProgressAtom);
+  useGameLifecycle();
 
   return (
     <Grid container gap={4} justifyContent="space-evenly" alignItems="start">
-      <PageTitle title="Chesskit Play vs Stockfish" />
+      <PageTitle title="Chơi với bot" />
 
       <Board />
 

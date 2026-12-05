@@ -1,12 +1,23 @@
-import { DEFAULT_ENGINE } from "@/constants";
-import { Color, EngineName } from "@/types/enums";
+import { BOTS } from "@/data/bots";
+import { ClockState, Side, TimeControl } from "@/lib/clock";
+import { Color } from "@/types/enums";
 import { CurrentPosition } from "@/types/eval";
 import { Chess } from "chess.js";
 import { atom } from "jotai";
 
+export type PlayMode = "rated" | "practice";
+export type EndReason = "resign" | "timeout" | null;
+
 export const gameAtom = atom(new Chess());
 export const gameDataAtom = atom<CurrentPosition>({});
 export const playerColorAtom = atom<Color>(Color.White);
-export const enginePlayNameAtom = atom<EngineName>(DEFAULT_ENGINE);
-export const engineEloAtom = atom(1320);
+export const selectedBotIdAtom = atom<string>(BOTS[1].id);
+export const modeAtom = atom<PlayMode>("rated");
+export const timeControlAtom = atom<TimeControl>({ minutes: 10, increment: 0 });
 export const isGameInProgressAtom = atom(false);
+export const clockAtom = atom<ClockState | null>(null);
+export const endReasonAtom = atom<EndReason>(null);
+export const flaggedSideAtom = atom<Side | null>(null);
+export const ratingChangeAtom = atom<{ before: number; after: number } | null>(
+  null
+);

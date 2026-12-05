@@ -11,7 +11,7 @@ export default function GameSettingsButton() {
   return (
     <>
       <Button variant="contained" onClick={() => setOpenDialog(true)}>
-        {game.history().length ? "Start new game" : "Start game"}
+        {game.history().length ? "Ván mới" : "Bắt đầu chơi"}
       </Button>
 
       <GameSettingsDialog
