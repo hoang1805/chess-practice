@@ -4,17 +4,26 @@ import { Avatar, Grid2 as Grid, Stack, Typography } from "@mui/material";
 import CapturedPieces from "./capturedPieces";
 import { PrimitiveAtom, useAtomValue } from "jotai";
 import { Chess } from "chess.js";
-import { useMemo } from "react";
 import { getPaddedNumber } from "@/lib/helpers";
+import { ClockState, remaining } from "@/lib/clock";
+import { useEffect, useMemo, useState } from "react";
 
 export interface Props {
   player: Player;
   color: Color;
   gameAtom: PrimitiveAtom<Chess>;
+  /** Running game clock (play mode). Takes precedence over PGN clock comments. */
+  liveClock?: ClockState;
 }
 
-export default function PlayerHeader({ color, player, gameAtom }: Props) {
+export default function PlayerHeader({
+  color,
+  player,
+  gameAtom,
+  liveClock,
+}: Props) {
   const game = useAtomValue(gameAtom);
+  const now = useNow(liveClock?.running === color ? 200 : null);
 
   const gameFen = game.fen();
 
@@ -74,7 +83,14 @@ export default function PlayerHeader({ color, player, gameAtom }: Props) {
         </Stack>
       </Stack>
 
-      {clock && (
+      {liveClock && (
+        <LiveClock
+          ms={remaining(liveClock, color, now)}
+          active={liveClock.running === color}
+        />
+      )}
+
+      {!liveClock && clock && (
         <Typography
           align="center"
           sx={{
@@ -110,4 +126,46 @@ const getClock = (comment: string | undefined) => {
     seconds: parseInt(match[3]),
     tenths: match[4] ? parseInt(match[4]) : 0,
   };
+};
+
+const useNow = (intervalMs: number | null) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    if (intervalMs === null) return;
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+};
+
+// Chess.com-style clock box: the side to move is highlighted, red when under 20 s.
+const LiveClock = ({ ms, active }: { ms: number; active: boolean }) => {
+  const s = Math.ceil(ms / 1000);
+  const low = ms < 20000;
+  const text =
+    low && ms > 0
+      ? `${Math.floor(s / 60)}:${String(Math.floor((ms / 1000) % 60)).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`
+      : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return (
+    <Typography
+      role="timer"
+      aria-label={`Đồng hồ ${text}`}
+      sx={{
+        minWidth: "6.5rem",
+        textAlign: "right",
+        fontFamily: "monospace",
+        fontSize: "1.35rem",
+        fontWeight: 700,
+        borderRadius: 1,
+        px: 1.5,
+        py: 0.5,
+        bgcolor: active ? (low ? "error.main" : "#ffffff") : "background.paper",
+        color: active ? (low ? "#ffffff" : "#1b1a18") : "text.secondary",
+        transition: "background-color 150ms",
+      }}
+    >
+      {text}
+    </Typography>
+  );
 };

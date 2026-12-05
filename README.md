@@ -22,7 +22,7 @@ npm test
 npm run build  # xuất trang tĩnh vào out/
 ```
 
-Mỗi lần push lên `main` (hoặc `feat/chess-app`), GitHub Actions tự build và deploy lên GitHub Pages.
+Mỗi lần push lên `main`, GitHub Actions tự build và deploy lên GitHub Pages.
 
 ## Ghi công và giấy phép
 

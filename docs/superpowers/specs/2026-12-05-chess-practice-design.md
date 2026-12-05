@@ -127,6 +127,8 @@ Như vậy dùng Maia3 cho các bot từ 400 trở lên là hợp lý, không c�
 - **Độ trễ của bot:** chỉ là cho cảm giác giống người, không mô phỏng cách người thật phân bổ thời gian. Bot Maia không biết đồng hồ đang còn bao nhiêu nên không đi nhanh hơn khi sắp hết giờ.
 - **Thứ tự làm:** bước đầu tiên là thử Maia3 và Stockfish trên điện thoại thật qua GitHub Pages. Nếu chậm thì giảm theo thứ tự: trước hết giảm độ sâu Stockfish cho phần phản hồi, sau đó mới chấp nhận để bot nghĩ lâu hơn.
 
+- **Số đo trên iPhone XS Max (2026-12-05):** tải model Maia và lần chạy đầu 4257 ms; Maia mỗi nước 41 ms; Stockfish khởi động 221 ms; độ sâu 10/12/14/16/18 lần lượt 33/90/78/353/671 ms (trung vị). Chọn `PRACTICE_DEPTH = 18`, mức sâu nhất vẫn dưới 1,5 giây mỗi lần phân tích.
+
 ## 6. Phần để người build tự quyết
 
 - Cấu trúc thư mục cho phần mới, tên bot, màu sắc và icon.

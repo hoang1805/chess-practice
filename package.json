@@ -10,8 +10,9 @@
     "lint": "eslint --ext .ts,.tsx src/ && tsc --noEmit",
     "test": "vitest run",
     "predev": "node scripts/copy-assets.mjs",
-    "prebuild": "node scripts/copy-assets.mjs",
-    "postbuild": "node scripts/gen-sw.mjs"
+    "prebuild": "node scripts/copy-assets.mjs && node scripts/gen-icons.mjs",
+    "postbuild": "node scripts/gen-sw.mjs",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -35,6 +36,12 @@
     "tinycolor2": "^1.6.0"
   },
   "devDependencies": {
+    "@iconify-json/eva": "^1.2.3",
+    "@iconify-json/heroicons": "^1.2.3",
+    "@iconify-json/material-symbols": "^1.2.102",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/ri": "^1.2.10",
+    "@iconify-json/streamline": "^1.2.5",
     "@tanstack/eslint-plugin-query": "^5.74.7",
     "@types/node": "^22.10.2",
     "@types/react": "19.2.14",

@@ -1,7 +1,7 @@
 import { EngineName, MoveClassification } from "./types/enums";
 
-export const MAIN_THEME_COLOR = "#3B9AC6";
-export const LINEAR_PROGRESS_BAR_COLOR = "#3B9AC6";
+export const MAIN_THEME_COLOR = "#81b64c";
+export const LINEAR_PROGRESS_BAR_COLOR = "#81b64c";
 
 export const CLASSIFICATION_COLORS: Record<MoveClassification, string> = {
   [MoveClassification.Opening]: "#dbac86",
@@ -74,4 +74,4 @@ export const PIECE_SETS = [
 ] as const satisfies string[];
 
 // Stockfish depth for practice-mode feedback; tuned on the iPhone XS Max via /bench (plan Task 4).
-export const PRACTICE_DEPTH = 12;
+export const PRACTICE_DEPTH = 18;

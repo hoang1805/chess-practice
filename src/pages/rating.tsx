@@ -105,7 +105,7 @@ export default function Rating() {
             <Line
               type="monotone"
               dataKey="elo"
-              stroke="#3B9AC6"
+              stroke="#81b64c"
               dot={false}
               strokeWidth={2}
             />
