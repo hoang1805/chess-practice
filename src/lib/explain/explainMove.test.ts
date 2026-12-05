@@ -33,7 +33,7 @@ describe("explainMove", () => {
       fenBefore: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
       uci: "g2g3",
       before: evMate(["e1e8"], 1),
-      after: ev([["a7a6"], 300]),
+      after: ev([["a7a6"]], 300),
       classification: MoveClassification.Mistake,
     });
     expect(r.join(" ")).toContain("bỏ lỡ chiếu hết sau 1 nước: Re8#");
@@ -45,7 +45,7 @@ describe("explainMove", () => {
         "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
       uci: "a7a6",
       before: evMate(["d8h4"], -1),
-      after: ev([["d2d4"], -500]),
+      after: ev([["d2d4"]], -500),
       classification: MoveClassification.Blunder,
     });
     expect(r.join(" ")).toContain("bỏ lỡ chiếu hết sau 1 nước: Qh4#");
@@ -56,7 +56,7 @@ describe("explainMove", () => {
     const r = explainMove({
       fenBefore: "r5k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1",
       uci: "b1b2",
-      before: ev([["h2h3"], 0]),
+      before: ev([["h2h3"]], 0),
       after: evMate(["a8a1", "b2b1", "a1b1"], -2),
       classification: MoveClassification.Blunder,
     });
@@ -69,8 +69,8 @@ describe("explainMove", () => {
         fenBefore:
           "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
         uci: "g1f3",
-        before: ev([["g1f3"], 30]),
-        after: ev([["b8c6"], 30]),
+        before: ev([["g1f3"]], 30),
+        after: ev([["b8c6"]], 30),
         classification: MoveClassification.Best,
       })
     ).toEqual(["Tốt nhất."]);
@@ -93,8 +93,8 @@ describe("explainMove", () => {
       fenBefore:
         "rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
       uci: "f3h4",
-      before: ev([["f3h4"], 900]),
-      after: ev([["g8f6"], 900]),
+      before: ev([["f3h4"]], 900),
+      after: ev([["g8f6"]], 900),
       classification: MoveClassification.Best,
     });
     expect(r).toEqual(["Tốt nhất.", "Ăn Hậu đúng lúc."]);
