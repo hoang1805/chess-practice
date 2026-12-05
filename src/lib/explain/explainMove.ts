@@ -9,6 +9,8 @@ export type ExplainInput = {
   before: PositionEval;
   after: PositionEval;
   classification?: MoveClassification;
+  /** Book opening name for this position, when known. */
+  opening?: string;
 };
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -128,8 +130,10 @@ export const explainMove = (i: ExplainInput): string[] => {
     const cpDrop = (best.cp - reply.cp) * sign;
     // Truncated lines can stop mid-exchange; only claim material the engine score agrees with.
     if (lost >= 3 && cpDrop >= 200) {
+      // Truncated lines can overcount; keep the number consistent with the engine's own drop.
+      const shown = Math.min(lost, Math.round(cpDrop / 100));
       out.push(
-        `So với nước tốt nhất, nước này để mất khoảng ${lost} điểm quân.`
+        `So với nước tốt nhất, nước này để mất khoảng ${shown} điểm quân.`
       );
     }
   }
@@ -147,5 +151,73 @@ export const explainMove = (i: ExplainInput): string[] => {
     out.push(`Ăn ${PIECE_VI[captured]} đúng lúc.`);
   }
 
+  if (!bad)
+    out.push(...describeMove(afterMove, mover, i.classification, i.opening));
+
+  const quiet = [MoveClassification.Opening, MoveClassification.Forced];
+  if (
+    !isBest &&
+    !bad &&
+    i.classification &&
+    !quiet.includes(i.classification)
+  ) {
+    const san = playLine(new Chess(i.fenBefore), [bestMove])[0];
+    if (san) out.push(`Engine chọn ${san}.`);
+  }
+
+  if (!mateSentence && reply.mate === undefined && reply.cp !== undefined) {
+    const cp = reply.cp; // White-relative
+    out.push(
+      Math.abs(cp) < 50
+        ? "Đánh giá: Thế cờ gần như cân bằng."
+        : `Đánh giá: ${cp > 0 ? "Trắng" : "Đen"} hơn khoảng ${(Math.abs(cp) / 100).toFixed(1)}.`
+    );
+  }
+
+  return out;
+};
+
+// What the move does, stated only from facts chess.js can check (no engine claims).
+const describeMove = (
+  g: Chess,
+  mover: Color,
+  classification?: MoveClassification,
+  opening?: string
+): string[] => {
+  const m = g.history({ verbose: true }).at(-1);
+  if (!m) return [];
+  const out: string[] = [];
+  if (classification === MoveClassification.Opening) {
+    out.push(`Nước theo lý thuyết khai cuộc${opening ? `: ${opening}` : ""}.`);
+  }
+  const backRank = mover === "w" ? "1" : "8";
+  if (m.san.startsWith("O-O"))
+    out.push("Nhập thành: đưa Vua vào nơi an toàn và đưa Xe vào trận.");
+  else if (m.promotion) out.push(`Phong cấp thành ${PIECE_VI[m.promotion]}.`);
+  else if (m.san.includes("+")) out.push("Chiếu Vua.");
+  else if ((m.piece === "n" || m.piece === "b") && m.from[1] === backRank)
+    out.push(`Phát triển ${PIECE_VI[m.piece]}.`);
+  else if (
+    m.piece === "p" &&
+    ["d4", "e4", "d5", "e5"].includes(m.to) &&
+    !m.captured
+  )
+    out.push("Tốt tranh giành trung tâm.");
+
+  // A new attack by the moved piece on an undefended or more valuable enemy piece.
+  const opp: Color = mover === "w" ? "b" : "w";
+  let target: { type: string; square: Square } | null = null;
+  for (const sq of g.board().flat()) {
+    if (!sq || sq.color !== opp || sq.type === "k") continue;
+    if (!g.attackers(sq.square, mover).includes(m.to as Square)) continue;
+    const defended = g.attackers(sq.square, opp).length > 0;
+    if (
+      (defended && VALUE[sq.type] <= VALUE[m.piece]) ||
+      (target && VALUE[target.type] >= VALUE[sq.type])
+    )
+      continue;
+    target = { type: sq.type, square: sq.square };
+  }
+  if (target) out.push(`Tấn công ${PIECE_VI[target.type]} ở ${target.square}.`);
   return out;
 };

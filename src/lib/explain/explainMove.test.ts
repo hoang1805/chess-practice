@@ -26,6 +26,8 @@ describe("explainMove", () => {
     });
     expect(r[0]).toBe("Sai lầm nghiêm trọng.");
     expect(r.join(" ")).toContain("Nước tốt hơn: Nxh4");
+    // Stated loss never exceeds what the engine score dropped (9 pawns here).
+    expect(r.join(" ")).toContain("khoảng 9 điểm quân");
   });
 
   test("missed mate", () => {
@@ -63,17 +65,19 @@ describe("explainMove", () => {
     expect(r.join(" ")).toContain("Nước này cho đối thủ chiếu hết sau 2 nước.");
   });
 
-  test("good quiet move gets only its label", () => {
-    expect(
-      explainMove({
-        fenBefore:
-          "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
-        uci: "g1f3",
-        before: ev([["g1f3"]], 30),
-        after: ev([["b8c6"]], 30),
-        classification: MoveClassification.Best,
-      })
-    ).toEqual(["Tốt nhất."]);
+  test("good quiet move: label, what it does, evaluation (no false alarms)", () => {
+    const r = explainMove({
+      fenBefore: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      uci: "g1f3",
+      before: ev([["g1f3"]], 30),
+      after: ev([["b8c6"]], 30),
+      classification: MoveClassification.Best,
+    });
+    expect(r[0]).toBe("Tốt nhất.");
+    expect(r.join(" ")).toContain("Phát triển Mã");
+    expect(r.join(" ")).toContain("Tấn công Tốt ở e5");
+    expect(r.join(" ")).toContain("Thế cờ gần như cân bằng");
+    expect(r.join(" ")).not.toMatch(/treo|bỏ lỡ|mất khoảng/);
   });
 
   test("hanging piece: bishop attacked by a pawn", () => {
@@ -97,7 +101,7 @@ describe("explainMove", () => {
       after: ev([["g8f6"]], 900),
       classification: MoveClassification.Best,
     });
-    expect(r).toEqual(["Tốt nhất.", "Ăn Hậu đúng lúc."]);
+    expect(r.slice(0, 2)).toEqual(["Tốt nhất.", "Ăn Hậu đúng lúc."]);
   });
 
   test("no lines and no classification → nothing", () => {
@@ -143,5 +147,55 @@ describe("explainMove: alternative mates are not 'missed mates'", () => {
       classification: MoveClassification.Excellent,
     });
     expect(r.join(" ")).not.toContain("bỏ lỡ chiếu hết");
+  });
+});
+
+describe("explainMove: every move gets a comment (chess.com coach style)", () => {
+  test("book move names the opening", () => {
+    const r = explainMove({
+      fenBefore:
+        "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      uci: "f1c4",
+      before: ev([["f1b5"]], 30),
+      after: ev([["g8f6"]], 30),
+      classification: MoveClassification.Opening,
+      opening: "Italian Game",
+    });
+    expect(r.join(" ")).toContain(
+      "Nước theo lý thuyết khai cuộc: Italian Game."
+    );
+  });
+  test("castling is explained", () => {
+    const r = explainMove({
+      fenBefore:
+        "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 5",
+      uci: "e1g1",
+      before: ev([["e1g1"]], 30),
+      after: ev([["d7d6"]], 30),
+      classification: MoveClassification.Best,
+    });
+    expect(r.join(" ")).toContain("Nhập thành");
+  });
+  test("a check is called out", () => {
+    const r = explainMove({
+      fenBefore:
+        "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+      uci: "f1b5",
+      before: ev([["d2d4"]], 40),
+      after: ev([["c7c6"]], 20),
+      classification: MoveClassification.Excellent,
+    });
+    expect(r.join(" ")).toContain("Chiếu Vua.");
+    expect(r.join(" ")).toContain("Engine chọn d4");
+  });
+  test("evaluation sentence says who is better", () => {
+    const r = explainMove({
+      fenBefore: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      uci: "g1f3",
+      before: ev([["g1f3"]], 30),
+      after: ev([["b8c6"]], -150),
+      classification: MoveClassification.Best,
+    });
+    expect(r.join(" ")).toContain("Đen hơn khoảng 1.5");
   });
 });

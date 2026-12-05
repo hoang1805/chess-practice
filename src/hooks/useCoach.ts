@@ -65,17 +65,19 @@ export const useCoach = (
     Promise.all([evaluate(last.before), evaluate(last.after)])
       .then(([before, after]) => {
         if (!alive) return;
-        const classification = getMovesClassification(
+        const classified = getMovesClassification(
           [before, after],
           [uci],
           [last.before, last.after]
-        )[1].moveClassification;
+        )[1];
+        const classification = classified.moveClassification;
         const sentences = explainMove({
           fenBefore: last.before,
           uci,
           before,
           after,
           classification,
+          opening: classified.opening,
         });
         setFeedback({
           san: last.san,

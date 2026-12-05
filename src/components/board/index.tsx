@@ -22,6 +22,7 @@ import PlayerHeader from "./playerHeader";
 import { boardHueAtom, pieceSetAtom } from "./states";
 import { BOARD_DARK, BOARD_LIGHT } from "@/sections/layout/theme";
 import { ClockState } from "@/lib/clock";
+import { castlingTarget } from "@/lib/chess";
 import tinycolor from "tinycolor2";
 import { asset } from "@/lib/asset";
 
@@ -89,13 +90,13 @@ export default function Board({
 
       const result = playMove({
         from: source,
-        to: target,
+        to: castlingTarget(game.fen(), source, target),
         promotion: piece[1]?.toLowerCase() ?? "q",
       });
 
       return !!result;
     },
-    [isPiecePlayable, playMove]
+    [isPiecePlayable, playMove, game]
   );
 
   const resetMoveClick = useCallback(
@@ -124,19 +125,20 @@ export default function Board({
       }
 
       const validMoves = game.moves({ square: moveClickFrom, verbose: true });
-      const move = validMoves.find((m) => m.to === square);
+      const to = castlingTarget(game.fen(), moveClickFrom, square) as Square;
+      const move = validMoves.find((m) => m.to === to);
 
       if (!move) {
         resetMoveClick(square);
         return;
       }
 
-      setMoveClickTo(square);
+      setMoveClickTo(to);
 
       if (
         move.piece === "p" &&
-        ((move.color === "w" && square[1] === "8") ||
-          (move.color === "b" && square[1] === "1"))
+        ((move.color === "w" && to[1] === "8") ||
+          (move.color === "b" && to[1] === "1"))
       ) {
         setShowPromotionDialog(true);
         return;
@@ -144,7 +146,7 @@ export default function Board({
 
       const result = playMove({
         from: moveClickFrom,
-        to: square,
+        to,
       });
 
       resetMoveClick(result ? undefined : square);
