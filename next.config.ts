@@ -10,6 +10,10 @@ const nextConfig = (phase: string): NextConfig => ({
   trailingSlash: false,
   reactStrictMode: true,
   reactCompiler: true,
+  // maia3-js imports the WebGPU (jsep) build; we only ship the plain wasm backend.
+  turbopack: {
+    resolveAlias: { "onnxruntime-web": "onnxruntime-web/wasm" },
+  },
   images: {
     unoptimized: true,
   },
