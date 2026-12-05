@@ -21,3 +21,7 @@ tsconfig.tsbuildinfo
 .cdk.staging
 cdk.out
 cdk.context.json
+
+# copied from node_modules by scripts/copy-assets.mjs
+public/models/
+public/ort/
