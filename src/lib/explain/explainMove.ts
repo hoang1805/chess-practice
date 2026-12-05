@@ -85,8 +85,25 @@ export const explainMove = (i: ExplainInput): string[] => {
   const isBest = i.uci === bestMove;
   const bad = !!i.classification && BAD.includes(i.classification);
 
+  const afterMove = new Chess(i.fenBefore);
+  let captured: string | undefined;
+  try {
+    captured = move(afterMove, i.uci).captured;
+  } catch {
+    return out;
+  }
+  // A different mating move, or a slower route to a forced mate, is not a "missed" mate.
+  const stillMating =
+    afterMove.isCheckmate() ||
+    (reply.mate !== undefined && reply.mate * sign > 0);
+
   let mateSentence = false;
-  if (best.mate !== undefined && best.mate * sign > 0 && !isBest) {
+  if (
+    best.mate !== undefined &&
+    best.mate * sign > 0 &&
+    !isBest &&
+    !stillMating
+  ) {
     const n = best.mate * sign;
     const sans = playLine(new Chess(i.fenBefore), best.pv.slice(0, 2 * n - 1));
     out.push(`Nước này bỏ lỡ chiếu hết sau ${n} nước: ${sans.join(" ")}.`);
@@ -95,14 +112,6 @@ export const explainMove = (i: ExplainInput): string[] => {
   if (reply.mate !== undefined && reply.mate * sign < 0) {
     out.push(`Nước này cho đối thủ chiếu hết sau ${-reply.mate * sign} nước.`);
     mateSentence = true;
-  }
-
-  const afterMove = new Chess(i.fenBefore);
-  let captured: string | undefined;
-  try {
-    captured = move(afterMove, i.uci).captured;
-  } catch {
-    return out;
   }
 
   if (bad) {

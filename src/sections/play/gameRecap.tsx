@@ -29,6 +29,9 @@ export default function GameRecap() {
   if (isGameInProgress || !game.history().length) return null;
 
   const getResultLabel = () => {
+    if (endReason === "error") {
+      return "Không chạy được bot (cần mạng để tải dữ liệu lần đầu). Ván này không tính điểm.";
+    }
     if (endReason === "resign") return "Bạn đã đầu hàng";
     if (endReason === "timeout") {
       return flaggedSide === playerColor

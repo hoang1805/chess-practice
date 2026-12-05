@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { expect, test } from "vitest";
-import { playerResult } from "./result";
+import { playerResult, shouldRecordRating } from "./result";
 
 const foolsMate =
   "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3";
@@ -20,4 +20,11 @@ test("resign is a loss", () => {
 test("timeout: loser is the flagged side", () => {
   expect(playerResult(new Chess(), "w", "timeout", "w")).toBe(0);
   expect(playerResult(new Chess(), "w", "timeout", "b")).toBe(1);
+});
+
+test("an engine failure is never recorded as a rated result", () => {
+  expect(shouldRecordRating("rated", "error", 10)).toBe(false);
+  expect(shouldRecordRating("rated", "timeout", 10)).toBe(true);
+  expect(shouldRecordRating("practice", null, 10)).toBe(false);
+  expect(shouldRecordRating("rated", null, 0)).toBe(false);
 });

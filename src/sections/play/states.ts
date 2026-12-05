@@ -6,7 +6,7 @@ import { Chess } from "chess.js";
 import { atom } from "jotai";
 
 export type PlayMode = "rated" | "practice";
-export type EndReason = "resign" | "timeout" | null;
+export type EndReason = "resign" | "timeout" | "error" | null;
 
 export const gameAtom = atom(new Chess());
 export const gameDataAtom = atom<CurrentPosition>({});

@@ -96,3 +96,15 @@ describe("getBotMove", () => {
     );
   });
 });
+
+describe("sampleMove keeps bots from random blunders", () => {
+  test("never samples from the low-probability tail (top-p)", () => {
+    const p = [
+      { uci: "a", probability: 0.6 },
+      { uci: "b", probability: 0.3 },
+      { uci: "c", probability: 0.05 },
+      { uci: "d", probability: 0.05 },
+    ];
+    expect(sampleMove(p, 1, () => 0.999)).toBe("b");
+  });
+});

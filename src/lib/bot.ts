@@ -11,11 +11,23 @@ export const toPolicy = (moves: Map<string, number>): PolicyEntry[] =>
 export const sampleMove = (
   policy: PolicyEntry[],
   temperature: number,
-  rand: () => number = Math.random
+  rand: () => number = Math.random,
+  topP = 0.9
 ): string => {
   if (temperature === 0) {
     return policy.reduce((a, b) => (b.probability > a.probability ? b : a)).uci;
   }
+  // Nucleus sampling: drop the long tail of <1% moves that adds up to random blunders.
+  const sorted = [...policy].sort((a, b) => b.probability - a.probability);
+  const total = sorted.reduce((a, p) => a + p.probability, 0);
+  const nucleus: PolicyEntry[] = [];
+  let mass = 0;
+  for (const p of sorted) {
+    nucleus.push(p);
+    mass += p.probability;
+    if (mass >= topP * total - 1e-9) break; // tolerance: 0.6 + 0.3 < 0.9 in floating point
+  }
+  policy = nucleus;
   const weights = policy.map((p) => p.probability ** (1 / temperature));
   let r = rand() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < policy.length; i++) {

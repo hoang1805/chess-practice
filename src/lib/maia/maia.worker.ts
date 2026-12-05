@@ -17,6 +17,11 @@ const load = (base: string) => {
         numThreads: 1, // GitHub Pages can't send COOP/COEP, so no SharedArrayBuffer
       });
       return maia.load();
+    })
+    .catch((e) => {
+      loading = null; // allow a retry, e.g. once the network is back
+      maia = null;
+      throw e;
     });
   return loading;
 };

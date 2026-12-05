@@ -122,3 +122,26 @@ describe("explainMove", () => {
     expect(r.join(" ")).not.toContain("điểm quân");
   });
 });
+
+describe("explainMove: alternative mates are not 'missed mates'", () => {
+  test("a different mate-in-1 (review: mated position has an empty line)", () => {
+    const r = explainMove({
+      fenBefore: "6k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1",
+      uci: "d1d8",
+      before: evMate(["e1e8"], 1),
+      after: { lines: [{ pv: [], mate: 1, depth: 0, multiPv: 1 }] },
+      classification: MoveClassification.Best,
+    });
+    expect(r.join(" ")).not.toContain("bỏ lỡ chiếu hết");
+  });
+  test("a slower but still forced mate route", () => {
+    const r = explainMove({
+      fenBefore: "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
+      uci: "b1b2",
+      before: evMate(["b1b8"], 1),
+      after: evMate(["h8g8", "b2g7"], 1),
+      classification: MoveClassification.Excellent,
+    });
+    expect(r.join(" ")).not.toContain("bỏ lỡ chiếu hết");
+  });
+});

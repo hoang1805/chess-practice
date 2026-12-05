@@ -51,6 +51,7 @@ export const ENDGAME_LESSONS: Lesson[] = [
       {
         text: "Đối Vua: hai Vua đứng đối diện, cách nhau đúng một ô, và đến lượt đối phương đi. Bên “giữ thế đối” buộc Vua kia phải nhường đường. Đây là chìa khóa của tàn cuộc Tốt.",
         fen: "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+        claim: "whiteWins",
       },
       {
         text: "Trong thế trên, đến lượt Đen đi và Trắng đang giữ thế đối. Vua đen buộc phải tránh sang bên, Vua trắng tiến lên trước Tốt và Tốt sẽ phong cấp. Quy tắc dễ nhớ: Vua đi trước dẫn đường cho Tốt.",
@@ -66,11 +67,12 @@ export const ENDGAME_LESSONS: Lesson[] = [
         text: "Tốt thông là Tốt không còn Tốt đối phương nào chặn ở phía trước hoặc ở hai cột bên cạnh. Tốt thông càng tiến xa càng nguy hiểm, nên hãy đẩy nó lên!",
       },
       {
-        text: "Quy tắc ô vuông: vẽ một hình vuông từ Tốt tới hàng phong cấp. Nếu Vua đối phương bước vào được hình vuông đó (khi đến lượt nó) thì đuổi kịp Tốt. Nếu không, Tốt sẽ phong cấp.",
+        text: "Quy tắc ô vuông: vẽ một hình vuông có một cạnh là đường đi của Tốt, từ ô Tốt đang đứng tới ô phong cấp (tính cả hai ô). Nếu Vua đối phương bước được vào hình vuông đó (khi đến lượt nó) thì đuổi kịp Tốt. Nếu không, Tốt sẽ phong cấp.",
         fen: "8/8/8/8/P7/8/8/5k1K b - - 0 1",
+        claim: "whiteWins",
       },
       {
-        text: "Ở đây Tốt a4 cần 4 nước để phong cấp. Vua đen ở f1, dù đến lượt đi, vẫn không vào được hình vuông a4–d4–d8–a8, nên Tốt sẽ phong cấp.",
+        text: "Ở đây cạnh hình vuông là a4–a8 (5 ô), nên hình vuông là a4–e4–e8–a8. Vua đen ở f1, dù đến lượt đi, chỉ tới được e2, vẫn ngoài hình vuông, nên Tốt sẽ phong cấp.",
       },
     ],
   },

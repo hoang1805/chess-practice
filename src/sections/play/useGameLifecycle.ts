@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { Chess } from "chess.js";
 import { BOTS } from "@/data/bots";
 import { flagged, pauseClock, resumeClock } from "@/lib/clock";
-import { playerResult } from "@/lib/result";
+import { playerResult, shouldRecordRating } from "@/lib/result";
 import {
   loadActiveGame,
   loadProfile,
@@ -98,6 +98,19 @@ export const useGameLifecycle = () => {
     return () => clearInterval(id);
   }, [inProgress, game, botId, playerColor, tc, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The clock only runs while /play is open: pause when leaving, resume on return.
+  useEffect(() => {
+    const store = getDefaultStore();
+    const c = store.get(clockAtom);
+    if (c && !c.running && store.get(isGameInProgressAtom)) {
+      setClock(resumeClock(c, Date.now(), store.get(gameAtom).turn()));
+    }
+    return () => {
+      const cur = store.get(clockAtom);
+      if (cur?.running) store.set(clockAtom, pauseClock(cur, Date.now()));
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Pause the clock while the app is hidden.
   useEffect(() => {
     const onVisibility = () => {
@@ -126,7 +139,7 @@ export const useGameLifecycle = () => {
       saveActiveGame(null);
       if (clock) setClock(pauseClock(clock, Date.now()));
       const bot = BOTS.find((b) => b.id === botId);
-      if (mode === "rated" && bot && game.history().length > 0) {
+      if (bot && shouldRecordRating(mode, endReason, game.history().length)) {
         const before = loadProfile();
         const result = playerResult(game, playerColor, endReason, flaggedSide);
         const after = recordRatedResult(before, bot, result);

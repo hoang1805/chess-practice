@@ -1,4 +1,4 @@
-import { getDefaultStore, useAtom, useAtomValue } from "jotai";
+import { getDefaultStore, useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   gameAtom,
   playerColorAtom,
@@ -8,6 +8,7 @@ import {
   modeAtom,
   clockAtom,
   timeControlAtom,
+  endReasonAtom,
 } from "./states";
 import { useChessActions } from "@/hooks/useChessActions";
 import { useEffect, useMemo } from "react";
@@ -29,7 +30,7 @@ const humanDelayMs = () => 500 + Math.random() * 1500;
 export default function BoardContainer() {
   const screenSize = useScreenSize();
   const stockfish = useEngine(DEFAULT_ENGINE);
-  const maia = useMaia();
+  const { maia, failed: maiaFailed } = useMaia();
   const game = useAtomValue(gameAtom);
   const { white, black } = usePlayersData(gameAtom);
   const playerColor = useAtomValue(playerColorAtom);
@@ -38,7 +39,8 @@ export default function BoardContainer() {
   const mode = useAtomValue(modeAtom);
   const tc = useAtomValue(timeControlAtom);
   const [clock, setClock] = useAtom(clockAtom);
-  const isGameInProgress = useAtomValue(isGameInProgressAtom);
+  const [isGameInProgress, setInProgress] = useAtom(isGameInProgressAtom);
+  const setEndReason = useSetAtom(endReasonAtom);
 
   const gameFen = game.fen();
   const bot = BOTS.find((b) => b.id === botId) ?? BOTS[1];
@@ -51,21 +53,31 @@ export default function BoardContainer() {
     }
   }, [gameFen]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const failGame = () => {
+    setEndReason("error");
+    setInProgress(false);
+  };
+
   useEffect(() => {
     let cancelled = false;
     const playBotMove = async () => {
-      if (
-        !maia ||
-        !stockfish?.getIsReady() ||
-        game.turn() === playerColor ||
-        game.isGameOver() ||
-        !isGameInProgress
-      ) {
+      if (game.turn() === playerColor || game.isGameOver() || !isGameInProgress)
         return;
-      }
+      // Wait only for the engine this bot uses; a failed Maia load ends the game unrated.
+      if (bot.engine === "maia" && maiaFailed) return failGame();
+      if (bot.engine === "maia" ? !maia : !stockfish?.getIsReady()) return;
 
       const delay = sleep(humanDelayMs());
-      const move = await getBotMove(bot, gameFen, { maia, stockfish });
+      let move: string | undefined;
+      try {
+        move = await getBotMove(bot, gameFen, {
+          maia: maia!,
+          stockfish: stockfish!,
+        });
+      } catch {
+        if (!cancelled) failGame();
+        return;
+      }
       await delay;
 
       const store = getDefaultStore();
@@ -83,7 +95,7 @@ export default function BoardContainer() {
       cancelled = true;
       stockfish?.stopAllCurrentJobs();
     };
-  }, [gameFen, isGameInProgress, maia, stockfish]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameFen, isGameInProgress, maia, maiaFailed, stockfish]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const boardSize = useMemo(() => {
     const width = screenSize.width;

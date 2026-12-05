@@ -67,3 +67,23 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))(
     );
   }
 );
+
+describe("text-only diagram claims are confirmed by the engine", () => {
+  const claims = LESSONS.flatMap((l) =>
+    l.sections.filter((s) => s.claim && s.fen)
+  );
+  test("the endgame diagrams carry claims", () => {
+    expect(claims.length).toBeGreaterThanOrEqual(2);
+  });
+  test("each claimed winner is winning", { timeout: 120000 }, async () => {
+    for (const s of claims) {
+      const a = await analyse(s.fen!);
+      const toMove = new Chess(s.fen!).turn();
+      const whitePov = (x: number) => (toMove === "w" ? x : -x);
+      const winner = s.claim === "whiteWins" ? 1 : -1;
+      if (a.mate !== undefined)
+        expect(Math.sign(whitePov(a.mate)), s.fen).toBe(winner);
+      else expect(whitePov(a.cp!) * winner, s.fen).toBeGreaterThanOrEqual(300);
+    }
+  });
+});

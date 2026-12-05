@@ -12,6 +12,8 @@ export type LessonSection = {
   fen?: string;
   arrows?: [string, string][];
   exercise?: Exercise;
+  /** Text-only diagram whose stated winner the content test checks with Stockfish. */
+  claim?: "whiteWins" | "blackWins";
 };
 
 export type Course = "rules" | "tactics" | "mindset" | "endgame";
