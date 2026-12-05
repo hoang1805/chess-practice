@@ -1,0 +1,18 @@
+import { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+
+export const BASE_PATH = "/chess-practice";
+
+const nextConfig = (phase: string): NextConfig => ({
+  output: phase === PHASE_PRODUCTION_BUILD ? "export" : undefined,
+  basePath: BASE_PATH,
+  env: { NEXT_PUBLIC_BASE_PATH: BASE_PATH },
+  trailingSlash: false,
+  reactStrictMode: true,
+  reactCompiler: true,
+  images: {
+    unoptimized: true,
+  },
+});
+
+export default nextConfig;
