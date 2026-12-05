@@ -72,3 +72,6 @@ export const PIECE_SETS = [
   "tatiana",
   "xkcd",
 ] as const satisfies string[];
+
+// Stockfish depth for practice-mode feedback; tuned on the iPhone XS Max via /bench (plan Task 4).
+export const PRACTICE_DEPTH = 12;

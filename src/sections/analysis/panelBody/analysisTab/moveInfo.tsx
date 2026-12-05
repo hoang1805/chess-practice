@@ -6,6 +6,8 @@ import { moveLineUciToSan } from "@/lib/chess";
 import { MoveClassification } from "@/types/enums";
 import Image from "next/image";
 import PrettyMoveSan from "@/components/prettyMoveSan";
+import { explainMove } from "@/lib/explain/explainMove";
+import { CLASSIFICATION_VI } from "@/lib/explain/labels";
 import { asset } from "@/lib/asset";
 
 export default function MoveInfo() {
@@ -51,76 +53,80 @@ export default function MoveInfo() {
     moveClassification !== MoveClassification.Splendid &&
     moveClassification !== MoveClassification.Perfect;
 
+  const lastMove = position.lastMove;
+  const sentences =
+    lastMove && position.lastEval && position.eval
+      ? explainMove({
+          fenBefore: lastMove.before,
+          uci: lastMove.from + lastMove.to + (lastMove.promotion ?? ""),
+          before: position.lastEval,
+          after: position.eval,
+          classification: moveClassification,
+        }).slice(moveClassification ? 1 : 0)
+      : [];
+
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="center"
-      columnGap={4}
-      marginTop={0.5}
-      flexWrap="wrap"
-    >
-      {moveClassification && (
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <Image
-            src={asset(`/icons/${moveClassification}.png`)}
-            alt="move-icon"
-            width={16}
-            height={16}
-            style={{
-              maxWidth: "3.5vw",
-              maxHeight: "3.5vw",
-            }}
-          />
+    <Stack alignItems="center" gap={0.5}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="center"
+        columnGap={4}
+        marginTop={0.5}
+        flexWrap="wrap"
+      >
+        {moveClassification && (
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Image
+              src={asset(`/icons/${moveClassification}.png`)}
+              alt="move-icon"
+              width={16}
+              height={16}
+              style={{
+                maxWidth: "3.5vw",
+                maxHeight: "3.5vw",
+              }}
+            />
 
-          <PrettyMoveSan
-            typographyProps={{
-              fontSize: "0.9rem",
-            }}
-            san={position.lastMove?.san ?? ""}
-            color={position.lastMove?.color ?? "w"}
-            additionalText={
-              " is " + moveClassificationLabels[moveClassification]
-            }
-          />
-        </Stack>
-      )}
+            <PrettyMoveSan
+              typographyProps={{
+                fontSize: "0.9rem",
+              }}
+              san={position.lastMove?.san ?? ""}
+              color={position.lastMove?.color ?? "w"}
+              additionalText={": " + CLASSIFICATION_VI[moveClassification]}
+            />
+          </Stack>
+        )}
 
-      {showBestMoveLabel && (
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <Image
-            src={asset("/icons/best.png")}
-            alt="move-icon"
-            width={16}
-            height={16}
-            style={{
-              maxWidth: "3.5vw",
-              maxHeight: "3.5vw",
-            }}
-          />
-          <PrettyMoveSan
-            typographyProps={{
-              fontSize: "0.9rem",
-            }}
-            san={bestMoveSan}
-            color={position.lastMove?.color ?? "w"}
-            additionalText=" was the best move"
-          />
-        </Stack>
-      )}
+        {showBestMoveLabel && (
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Image
+              src={asset("/icons/best.png")}
+              alt="move-icon"
+              width={16}
+              height={16}
+              style={{
+                maxWidth: "3.5vw",
+                maxHeight: "3.5vw",
+              }}
+            />
+            <PrettyMoveSan
+              typographyProps={{
+                fontSize: "0.9rem",
+              }}
+              san={bestMoveSan}
+              color={position.lastMove?.color ?? "w"}
+              additionalText=" là nước tốt nhất"
+            />
+          </Stack>
+        )}
+      </Stack>
+      {sentences.map((text) => (
+        <Typography key={text} fontSize="0.85rem" textAlign="center">
+          {text}
+        </Typography>
+      ))}
     </Stack>
   );
 }
-
-const moveClassificationLabels: Record<MoveClassification, string> = {
-  [MoveClassification.Opening]: "an opening move",
-  [MoveClassification.Forced]: "forced",
-  [MoveClassification.Splendid]: "splendid !!",
-  [MoveClassification.Perfect]: "the only good move !",
-  [MoveClassification.Best]: "the best move",
-  [MoveClassification.Excellent]: "excellent",
-  [MoveClassification.Okay]: "an okay move",
-  [MoveClassification.Inaccuracy]: "an inaccuracy",
-  [MoveClassification.Mistake]: "a mistake",
-  [MoveClassification.Blunder]: "a blunder",
-};

@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { endReasonAtom, isGameInProgressAtom, modeAtom } from "./states";
 import UndoMoveButton from "./undoMoveButton";
 import ClockDisplay from "./clockDisplay";
+import CoachPanel from "./coachPanel";
 
 export default function GameInProgress() {
   const isGameInProgress = useAtomValue(isGameInProgressAtom);
@@ -34,6 +35,12 @@ export default function GameInProgress() {
       <Grid container justifyContent="center" size={12}>
         <ClockDisplay />
       </Grid>
+
+      {mode === "practice" && (
+        <Grid container justifyContent="center" size={12}>
+          <CoachPanel />
+        </Grid>
+      )}
 
       {mode === "practice" && (
         <Grid container justifyContent="center" size={12}>
