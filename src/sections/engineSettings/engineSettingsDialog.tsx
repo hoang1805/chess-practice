@@ -60,7 +60,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle variant="h5" sx={{ paddingBottom: 1 }}>
-        Settings
+        Cài đặt
       </DialogTitle>
       <DialogContent sx={{ paddingBottom: 0 }}>
         <Grid
@@ -77,9 +77,8 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
             size={{ xs: 12, sm: 7, md: 8 }}
           >
             <Typography variant="body2">
-              {ENGINE_LABELS[DEFAULT_ENGINE].small} is the default engine if
-              your device support its requirements. It offers the best balance
-              between speed and strength.
+              {ENGINE_LABELS[DEFAULT_ENGINE].small} là engine dùng để phân tích,
+              chạy ngay trên máy của bạn.
             </Typography>
           </Grid>
 
@@ -113,7 +112,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
           </Grid>
 
           <Slider
-            label="Maximum depth"
+            label="Độ sâu tối đa"
             value={depth}
             setValue={setDepth}
             min={10}
@@ -122,7 +121,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
           />
 
           <Slider
-            label="Number of lines"
+            label="Số biến hiển thị"
             value={multiPv}
             setValue={setMultiPv}
             min={2}
@@ -139,7 +138,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
             size={{ xs: 12, sm: 8, md: 9 }}
           >
             <Slider
-              label="Board hue"
+              label="Màu bàn cờ"
               value={boardHue}
               setValue={setBoardHue}
               min={0}
@@ -154,12 +153,12 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
             size={{ xs: 12, sm: 4, md: 3 }}
           >
             <FormControl variant="outlined">
-              <InputLabel id="dialog-select-label">Piece set</InputLabel>
+              <InputLabel id="dialog-select-label">Bộ quân</InputLabel>
               <Select
                 labelId="dialog-select-label"
                 id="dialog-select"
                 displayEmpty
-                input={<OutlinedInput label="Piece set" />}
+                input={<OutlinedInput label="Bộ quân" />}
                 value={pieceSet}
                 onChange={(e) =>
                   setPieceSet(e.target.value as (typeof PIECE_SETS)[number])
@@ -193,7 +192,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
             size={{ xs: 12, md: 11 }}
           >
             <Slider
-              label="Number of threads"
+              label="Số luồng"
               value={engineWorkersNb}
               setValue={setEngineWorkersNb}
               min={1}
@@ -201,13 +200,8 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
               marksFilter={1}
               infoContent={
                 <>
-                  More threads means faster analysis, but only if your device
-                  can handle them, otherwise it may have the opposite effect.
-                  The estimated optimal value for your device is{" "}
-                  {getRecommendedWorkersNb()}. Due to privacy restrictions in
-                  some browsers, this value might be underestimated. Don't
-                  hesitate to try different values to find the best one for your
-                  device.
+                  Nhiều luồng hơn thì phân tích nhanh hơn, nhưng chỉ khi máy đủ
+                  mạnh. Giá trị gợi ý cho máy này: {getRecommendedWorkersNb()}.
                 </>
               }
             />
@@ -216,7 +210,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
       </DialogContent>
       <DialogActions sx={{ m: 1 }}>
         <Button variant="contained" onClick={onClose}>
-          Close
+          Đóng
         </Button>
       </DialogActions>
     </Dialog>

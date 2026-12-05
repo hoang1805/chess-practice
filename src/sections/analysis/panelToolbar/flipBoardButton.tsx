@@ -22,7 +22,7 @@ export default function FlipBoardButton() {
 
   return (
     <ToolbarButton
-      tooltip="Flip board"
+      tooltip="Lật bàn cờ"
       onClick={() => setBoardOrientation((prev) => !prev)}
       icon="eva:flip-fill"
     />

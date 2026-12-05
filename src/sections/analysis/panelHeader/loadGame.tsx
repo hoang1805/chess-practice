@@ -53,7 +53,7 @@ export default function LoadGame() {
 
     if (gameFromUrl) {
       const orientation = !(
-        gameFromUrl.site === "Chesskit.org" && gameFromUrl.black.name === "You"
+        gameFromUrl.site === "Chesskit.org" && gameFromUrl.black.name === "Bạn"
       );
       resetAndSetGamePgn(gameFromUrl.pgn, orientation, gameFromUrl.eval);
     } else if (typeof lichessGameId === "string" && !!lichessGameId) {
@@ -90,7 +90,7 @@ export default function LoadGame() {
 
   return (
     <LoadGameButton
-      label={isGameLoaded ? "Load another game" : "Load game"}
+      label={isGameLoaded ? "Mở ván khác" : "Mở ván"}
       size="small"
       setGame={async (game) => {
         await router.replace(

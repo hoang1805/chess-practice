@@ -30,7 +30,7 @@ export default function ArrowOptions() {
             onChange={(_, checked) => setShowBestMove(checked)}
           />
         }
-        label="Show engine best move arrow"
+        label="Hiện mũi tên nước tốt nhất"
         sx={{ marginX: 0 }}
       />
       <FormControlLabel
@@ -40,7 +40,7 @@ export default function ArrowOptions() {
             onChange={(_, checked) => setShowPlayerMoveIcon(checked)}
           />
         }
-        label="Show played move icon"
+        label="Hiện biểu tượng đánh giá nước đi"
         sx={{ marginX: 0 }}
       />
     </Grid>

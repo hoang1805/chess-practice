@@ -4,7 +4,7 @@ import { useAtomValue } from "jotai";
 import { boardAtom, gameAtom, gameEvalAtom } from "../../../states";
 import { useMemo } from "react";
 import Image from "next/image";
-import { capitalize } from "@/lib/helpers";
+import { CLASSIFICATION_VI } from "@/lib/explain/labels";
 import { useChessActions } from "@/hooks/useChessActions";
 import { CLASSIFICATION_COLORS } from "@/constants";
 import { asset } from "@/lib/asset";
@@ -110,7 +110,7 @@ export default function ClassificationRow({ classification }: Props) {
         />
 
         <Typography align="center" fontSize="0.9rem">
-          {capitalize(classification)}
+          {CLASSIFICATION_VI[classification]}
         </Typography>
       </Grid>
 

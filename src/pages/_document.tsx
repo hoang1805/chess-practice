@@ -25,7 +25,7 @@ export default function Document() {
         />
         <meta
           name="description"
-          content="Analyze your chess games for free on any device with Stockfish!"
+          content="Luyện cờ vua: học, đánh với bot theo elo, phân tích ván đấu."
         />
 
         {/* OG (Social networks) */}
@@ -39,7 +39,7 @@ export default function Document() {
         />
         <meta
           property="og:description"
-          content="Analyze your chess games for free on any device with Stockfish!"
+          content="Luyện cờ vua: học, đánh với bot theo elo, phân tích ván đấu."
         />
 
         {/* Twitter */}
@@ -48,7 +48,7 @@ export default function Document() {
         <meta name="twitter:url" content="https://chesskit.org/" />
         <meta
           name="twitter:description"
-          content="Analyze your chess games for free on any device with Stockfish!"
+          content="Luyện cờ vua: học, đánh với bot theo elo, phân tích ván đấu."
         />
         <meta name="twitter:card" content="summary_large_image" />
         <meta

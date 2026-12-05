@@ -12,13 +12,17 @@ import {
 } from "@mui/material";
 
 const MenuOptions = [
-  { text: "Play", icon: "streamline:chess-pawn", href: "/play" },
-  { text: "Analysis", icon: "streamline:magnifying-glass-solid", href: "/" },
+  { text: "Trang chủ", icon: "mdi:home", href: "/" },
+  { text: "Học", icon: "mdi:school", href: "/learn" },
+  { text: "Khai cuộc", icon: "mdi:book-open-variant", href: "/openings" },
+  { text: "Chơi", icon: "streamline:chess-pawn", href: "/play" },
+  { text: "Đánh giá", icon: "mdi:chart-line", href: "/rating" },
   {
-    text: "Database",
-    icon: "streamline:database",
-    href: "/database",
+    text: "Phân tích",
+    icon: "streamline:magnifying-glass-solid",
+    href: "/analysis",
   },
+  { text: "Ván đã lưu", icon: "streamline:database", href: "/database" },
 ];
 
 interface Props {

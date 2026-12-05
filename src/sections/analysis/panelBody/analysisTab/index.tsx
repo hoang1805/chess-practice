@@ -46,7 +46,7 @@ export default function AnalysisTab(props: GridProps) {
       >
         {gameEval && (
           <PlayersMetric
-            title="Accuracy"
+            title="Độ chính xác"
             whiteValue={`${gameEval.accuracy.white.toFixed(1)} %`}
             blackValue={`${gameEval.accuracy.black.toFixed(1)} %`}
           />
@@ -54,7 +54,7 @@ export default function AnalysisTab(props: GridProps) {
 
         {gameEval?.estimatedElo && (
           <PlayersMetric
-            title="Game Rating"
+            title="Elo ước lượng ván này"
             whiteValue={Math.round(gameEval.estimatedElo.white)}
             blackValue={Math.round(gameEval.estimatedElo.black)}
           />

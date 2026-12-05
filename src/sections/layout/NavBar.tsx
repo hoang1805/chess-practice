@@ -62,7 +62,7 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
 
           <Image
             src={asset("/favicon-32x32.png")}
-            alt="Chesskit logo"
+            alt="Logo"
             width={32}
             height={32}
           />
@@ -77,22 +77,12 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
                 fontSize: { xs: "1rem", sm: "1.25rem" },
               }}
             >
-              Chesskit
+              Luyện Cờ Vua
             </Typography>
           </NavLink>
 
           <StyledIconButtonLink
-            href="https://discord.gg/Yr99abAcUr"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <IconButton color="inherit" component="span">
-              <Icon icon="ri:discord-fill" />
-            </IconButton>
-          </StyledIconButtonLink>
-
-          <StyledIconButtonLink
-            href="https://github.com/GuillaumeSD/Chesskit"
+            href="https://github.com/hoang1805/chess-practice"
             target="_blank"
             rel="noopener noreferrer"
             sx={{ ml: "min(0.6rem, 0.8vw)" }}

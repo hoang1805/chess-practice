@@ -17,7 +17,7 @@ import { PageTitle } from "@/components/pageTitle";
 
 const gridLocaleText: GridLocaleText = {
   ...GRID_DEFAULT_LOCALE_TEXT,
-  noRowsLabel: "No games found",
+  noRowsLabel: "Chưa có ván nào",
 };
 
 export default function GameDatabase() {
@@ -50,54 +50,54 @@ export default function GameDatabase() {
     () => [
       {
         field: "event",
-        headerName: "Event",
+        headerName: "Sự kiện",
         width: 150,
       },
       {
         field: "site",
-        headerName: "Site",
+        headerName: "Nơi chơi",
         width: 150,
       },
       {
         field: "date",
-        headerName: "Date",
+        headerName: "Ngày",
         width: 150,
       },
       {
         field: "round",
-        headerName: "Round",
+        headerName: "Vòng",
         headerAlign: "center",
         align: "center",
         width: 150,
       },
       {
         field: "whiteLabel",
-        headerName: "White",
+        headerName: "Trắng",
         width: 200,
         headerAlign: "center",
         align: "center",
         valueGetter: (_, row) =>
-          `${row.white.name ?? "Unknown"} (${row.white.rating ?? "?"})`,
+          `${row.white.name ?? "Không rõ"} (${row.white.rating ?? "?"})`,
       },
       {
         field: "result",
-        headerName: "Result",
+        headerName: "Kết quả",
         headerAlign: "center",
         align: "center",
         width: 100,
       },
       {
         field: "blackLabel",
-        headerName: "Black",
+        headerName: "Đen",
         width: 200,
         headerAlign: "center",
         align: "center",
         valueGetter: (_, row) =>
-          `${row.black.name ?? "Unknown"} (${row.black.rating ?? "?"})`,
+          `${row.black.name ?? "Không rõ"} (${row.black.rating ?? "?"})`,
       },
       {
         field: "eval",
-        headerName: "Evaluation",
+        headerName: "Độ chính xác",
         type: "boolean",
         headerAlign: "center",
         align: "center",
@@ -107,7 +107,7 @@ export default function GameDatabase() {
       {
         field: "openEvaluation",
         type: "actions",
-        headerName: "Analyze",
+        headerName: "Phân tích",
         width: 100,
         cellClassName: "actions",
         getActions: ({ id }) => {
@@ -116,9 +116,9 @@ export default function GameDatabase() {
               icon={
                 <Icon icon="streamline:magnifying-glass-solid" width="20px" />
               }
-              label="Open Evaluation"
+              label="Xem phân tích"
               onClick={() =>
-                router.push({ pathname: "/", query: { gameId: id } })
+                router.push({ pathname: "/analysis", query: { gameId: id } })
               }
               color="inherit"
               key={`${id}-open-eval-button`}
@@ -129,7 +129,7 @@ export default function GameDatabase() {
       {
         field: "delete",
         type: "actions",
-        headerName: "Delete",
+        headerName: "Xóa",
         width: 100,
         cellClassName: "actions",
         getActions: ({ id }) => {
@@ -138,7 +138,7 @@ export default function GameDatabase() {
               icon={
                 <Icon icon="mdi:delete-outline" color={red[400]} width="20px" />
               }
-              label="Delete"
+              label="Xóa"
               onClick={handleDeleteGameRow(id)}
               color="inherit"
               key={`${id}-delete-button`}
@@ -149,7 +149,7 @@ export default function GameDatabase() {
       {
         field: "copy pgn",
         type: "actions",
-        headerName: "Copy pgn",
+        headerName: "Sao chép PGN",
         width: 100,
         cellClassName: "actions",
         getActions: ({ id }) => {
@@ -158,7 +158,7 @@ export default function GameDatabase() {
               icon={
                 <Icon icon="ri:clipboard-line" color={blue[400]} width="20px" />
               }
-              label="Copy pgn"
+              label="Sao chép PGN"
               onClick={handleCopyGameRow(id)}
               color="inherit"
               key={`${id}-copy-button`}
@@ -178,7 +178,7 @@ export default function GameDatabase() {
       gap={4}
       marginTop={6}
     >
-      <PageTitle title="Chesskit Game Database" />
+      <PageTitle title="Ván đã lưu" />
 
       <Grid container justifyContent="center" alignItems="center" size={12}>
         <LoadGameButton />
@@ -193,7 +193,7 @@ export default function GameDatabase() {
 
       <Grid maxWidth="100%" minWidth="50px">
         <DataGrid
-          aria-label="Games list"
+          aria-label="Danh sách ván"
           rows={games}
           columns={columns}
           disableColumnMenu

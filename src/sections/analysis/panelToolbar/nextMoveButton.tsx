@@ -51,7 +51,7 @@ export default function NextMoveButton() {
 
   return (
     <ToolbarButton
-      tooltip="Go to next move"
+      tooltip="Nước tiếp theo"
       onClick={() => addNextGameMoveToBoard()}
       icon="ri:arrow-right-s-line"
       disabled={!isButtonEnabled}

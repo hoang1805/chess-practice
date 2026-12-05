@@ -115,7 +115,7 @@ export default function AnalyzeButton() {
       disabled={!readyToAnalyse}
     >
       <Typography fontSize="0.9em" fontWeight="500" lineHeight="1.4em">
-        {gameEval ? "Analyze again" : "Analyze"}
+        {gameEval ? "Phân tích lại" : "Phân tích"}
       </Typography>
     </LoadingButton>
   );
