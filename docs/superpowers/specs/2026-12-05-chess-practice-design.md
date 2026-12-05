@@ -88,7 +88,8 @@ Như vậy dùng Maia3 cho các bot từ 400 trở lên là hợp lý, không c�
 
 ### 5.4 Hai chế độ chơi
 - **Luyện tập:** sau mỗi nước của người chơi, Stockfish đánh giá và hiển thị ngay nhãn phân loại kèm giải thích tiếng Việt. Có nút gợi ý và đi lại. Ván luyện tập không tính elo.
-- **Tính điểm:** không có gợi ý, không đi lại, không có phản hồi trong lúc đánh. Kết thúc ván thì cập nhật elo và mở phần review.
+- **Tính điểm:** không có gợi ý, không đi lại, không có phản hồi trong lúc đánh. Có đồng hồ, mặc định 10 phút mỗi bên (cùng loại rapid 10+0 với dữ liệu quy đổi elo). Người chơi chọn được thời gian (3, 5, 10, 15, 30 phút) và số giây cộng thêm mỗi nước (mặc định 0). Hết giờ thì thua. Đồng hồ của bot cũng chạy: thời gian bot nghĩ được tính vào đồng hồ của bot, kèm một độ trễ ngắn cho giống người. Kết thúc ván thì cập nhật elo và mở phần review.
+- Ván luyện tập và các bài học không có đồng hồ.
 
 ### 5.5 Review và giải thích từng nước
 - Dùng review sẵn có của Chesskit (phân loại nước, độ chính xác, biểu đồ, ước lượng elo theo ván), Việt hóa phần này.
@@ -122,7 +123,8 @@ Như vậy dùng Maia3 cho các bot từ 400 trở lên là hợp lý, không c�
 - **Bot ~200:** thêm bot này cho người mới bắt đầu từ con số 0. Mức selfElo 550 là ước lượng, không lấy từ đường cong quy đổi.
 - **Bot ~2200 và ~2500 (Stockfish):** thang elo của Stockfish khác thang của Maia, nên ghi chú các bot này là "elo xấp xỉ". Elo cá nhân vẫn tính cả ván với các bot này.
 - **Ước lượng elo theo ván:** của Chesskit dựa vào elo đối thủ, nên chỉ hiện trong review từng ván như thông tin tham khảo. Con số chính trên màn hình đánh giá là elo tính từ kết quả các ván.
-- **Ván tính điểm bỏ dở:** lưu trạng thái sau mỗi nước. Mở lại app thì tiếp tục ván đang dở. Ván chỉ bị tính thua khi người chơi bấm đầu hàng. Không có đồng hồ.
+- **Ván tính điểm bỏ dở:** lưu trạng thái sau mỗi nước, kể cả thời gian còn lại. Khi app bị đóng hoặc chuyển xuống nền thì đồng hồ dừng, mở lại thì chơi tiếp. Đây là app cá nhân nên không cần chống gian lận kiểu này. Ván bị tính thua khi hết giờ hoặc khi người chơi đầu hàng.
+- **Độ trễ của bot:** chỉ là cho cảm giác giống người, không mô phỏng cách người thật phân bổ thời gian. Bot Maia không biết đồng hồ đang còn bao nhiêu nên không đi nhanh hơn khi sắp hết giờ.
 - **Thứ tự làm:** bước đầu tiên là thử Maia3 và Stockfish trên điện thoại thật qua GitHub Pages. Nếu chậm thì giảm theo thứ tự: trước hết giảm độ sâu Stockfish cho phần phản hồi, sau đó mới chấp nhận để bot nghĩ lâu hơn.
 
 ## 6. Phần để người build tự quyết
