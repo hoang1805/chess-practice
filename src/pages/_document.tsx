@@ -33,7 +33,7 @@ export default function Document() {
 
         {/* Installable app (PWA), incl. iOS home screen */}
         <link rel="manifest" href={asset("/site.webmanifest")} />
-        <meta name="theme-color" content="#3B9AC6" />
+        <meta name="theme-color" content="#262421" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta

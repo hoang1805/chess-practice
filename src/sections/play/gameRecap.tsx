@@ -8,7 +8,7 @@ import {
   playerColorAtom,
   ratingChangeAtom,
 } from "./states";
-import { Button, Grid2 as Grid, Typography } from "@mui/material";
+import { Button, Chip, Stack, Typography } from "@mui/material";
 import { setGameHeaders } from "@/lib/chess";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useRouter } from "next/router";
@@ -66,32 +66,37 @@ export default function GameRecap() {
     router.push({ pathname: "/analysis", query: { gameId } });
   };
 
+  const delta = ratingChange ? ratingChange.after - ratingChange.before : 0;
+
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      gap={2}
-      size={12}
-    >
-      <Grid container justifyContent="center" size={12}>
-        <Typography variant="h6">{getResultLabel()}</Typography>
-      </Grid>
+    <Stack gap={2} width="100%" alignItems="center">
+      <Typography variant="h6" fontWeight={700} textAlign="center">
+        {getResultLabel()}
+      </Typography>
 
       {mode === "rated" && ratingChange && (
-        <Grid container justifyContent="center" size={12}>
+        <Stack direction="row" gap={1} alignItems="center">
           <Typography>
             Elo: {formatRating(ratingChange.before)} →{" "}
-            {formatRating(ratingChange.after)} (
-            {ratingChange.after >= ratingChange.before ? "+" : ""}
-            {ratingChange.after - ratingChange.before} điểm nội bộ)
+            <b>{formatRating(ratingChange.after)}</b>
           </Typography>
-        </Grid>
+          <Chip
+            size="small"
+            color={delta >= 0 ? "success" : "error"}
+            label={`${delta >= 0 ? "+" : ""}${delta}`}
+            aria-label={`Thay đổi ${delta} điểm nội bộ`}
+          />
+        </Stack>
       )}
 
-      <Button variant="outlined" onClick={handleOpenGameAnalysis}>
-        Xem phân tích ván đấu
+      <Button
+        variant="contained"
+        color="secondary"
+        fullWidth
+        onClick={handleOpenGameAnalysis}
+      >
+        Xem lại ván (phân tích)
       </Button>
-    </Grid>
+    </Stack>
   );
 }

@@ -20,6 +20,8 @@ import { CLASSIFICATION_COLORS } from "@/constants";
 import { Player } from "@/types/game";
 import PlayerHeader from "./playerHeader";
 import { boardHueAtom, pieceSetAtom } from "./states";
+import { BOARD_DARK, BOARD_LIGHT } from "@/sections/layout/theme";
+import { ClockState } from "@/lib/clock";
 import tinycolor from "tinycolor2";
 import { asset } from "@/lib/asset";
 
@@ -35,6 +37,7 @@ export interface Props {
   showBestMoveArrow?: boolean;
   showPlayerMoveIconAtom?: PrimitiveAtom<boolean>;
   showEvaluationBar?: boolean;
+  liveClock?: ClockState;
 }
 
 export default function Board({
@@ -49,6 +52,7 @@ export default function Board({
   showBestMoveArrow = false,
   showPlayerMoveIconAtom,
   showEvaluationBar = false,
+  liveClock,
 }: Props) {
   const boardRef = useRef<HTMLDivElement>(null);
   const game = useAtomValue(gameAtom);
@@ -271,8 +275,7 @@ export default function Board({
 
   const customBoardStyle = useMemo(() => {
     const commonBoardStyle = {
-      borderRadius: "5px",
-      boxShadow: "0 2px 10px rgba(0, 0, 0, 0.5)",
+      borderRadius: "4px",
     };
 
     if (boardHue) {
@@ -312,6 +315,7 @@ export default function Board({
         <PlayerHeader
           color={boardOrientation === Color.White ? Color.Black : Color.White}
           gameAtom={gameAtom}
+          liveClock={liveClock}
           player={boardOrientation === Color.White ? blackPlayer : whitePlayer}
         />
 
@@ -342,12 +346,15 @@ export default function Board({
             promotionToSquare={moveClickTo}
             animationDuration={200}
             customPieces={customPieces}
+            customDarkSquareStyle={{ backgroundColor: BOARD_DARK }}
+            customLightSquareStyle={{ backgroundColor: BOARD_LIGHT }}
           />
         </Grid>
 
         <PlayerHeader
           color={boardOrientation}
           gameAtom={gameAtom}
+          liveClock={liveClock}
           player={boardOrientation === Color.White ? whitePlayer : blackPlayer}
         />
       </Grid>

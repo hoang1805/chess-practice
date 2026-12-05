@@ -14,11 +14,17 @@ test("every icon used in the app is bundled (icons must work offline)", () => {
   // Any "set:name" string literal counts, including ternaries like done ? "mdi:a" : "mdi:b".
   const used = new Set(
     walk("src")
-      .flatMap((f) => [...readFileSync(f, "utf8").matchAll(/"([a-z0-9-]+):([a-z0-9-]+)"/g)])
+      .flatMap((f) => [
+        ...readFileSync(f, "utf8").matchAll(/"([a-z0-9-]+):([a-z0-9-]+)"/g),
+      ])
       .filter((m) => sets.includes(m[1]))
       .map((m) => `${m[1]}:${m[2]}`)
   );
-  const bundled = new Set(ICON_COLLECTIONS.flatMap((c) => Object.keys(c.icons).map((n) => `${c.prefix}:${n}`)));
+  const bundled = new Set(
+    ICON_COLLECTIONS.flatMap((c) =>
+      Object.keys(c.icons).map((n) => `${c.prefix}:${n}`)
+    )
+  );
   const missing = [...used].filter((i) => !bundled.has(i));
   expect(missing).toEqual([]);
   expect(used.size).toBeGreaterThan(10);

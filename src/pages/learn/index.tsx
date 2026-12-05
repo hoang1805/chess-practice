@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import {
+  LinearProgress,
   List,
   ListItemButton,
   ListItemIcon,
@@ -24,13 +25,41 @@ export default function Learn() {
   );
 
   return (
-    <Stack alignItems="center" padding={2} gap={2}>
+    <Stack alignItems="center" padding={2} gap={3}>
       <PageTitle title="Học cờ vua" />
       <Typography variant="h4">Học cờ vua</Typography>
       {COURSES.map((c) => (
         <Stack key={c.id} width="100%" maxWidth={560}>
-          <Typography variant="h6">{c.title}</Typography>
-          <Typography variant="body2">{c.description}</Typography>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="baseline"
+          >
+            <Typography variant="h6" fontWeight={700}>
+              {c.title}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {
+                LESSONS.filter((l) => l.course === c.id && done.has(l.id))
+                  .length
+              }
+              /{LESSONS.filter((l) => l.course === c.id).length}
+            </Typography>
+          </Stack>
+          <Typography variant="body2" color="text.secondary">
+            {c.description}
+          </Typography>
+          <LinearProgress
+            variant="determinate"
+            aria-label={`Tiến độ ${c.title}`}
+            value={
+              (100 *
+                LESSONS.filter((l) => l.course === c.id && done.has(l.id))
+                  .length) /
+              LESSONS.filter((l) => l.course === c.id).length
+            }
+            sx={{ mt: 1, height: 6, borderRadius: 3 }}
+          />
           <List>
             {LESSONS.filter((l) => l.course === c.id).map((l) => (
               <ListItemButton

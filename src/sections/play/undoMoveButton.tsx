@@ -25,7 +25,12 @@ export default function UndoMoveButton() {
   };
 
   return (
-    <Button variant="outlined" onClick={handleClick}>
+    <Button
+      variant="outlined"
+      color="inherit"
+      onClick={handleClick}
+      sx={{ flex: 1, maxWidth: 200 }}
+    >
       Đi lại
     </Button>
   );

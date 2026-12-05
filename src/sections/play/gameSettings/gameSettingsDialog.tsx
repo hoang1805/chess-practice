@@ -1,22 +1,23 @@
 import { Color } from "@/types/enums";
 import {
-  MenuItem,
-  Select,
+  Avatar,
   Button,
+  Chip,
   Dialog,
-  DialogTitle,
-  DialogContent,
-  FormControl,
-  InputLabel,
   DialogActions,
-  Typography,
-  Grid2 as Grid,
-  FormGroup,
-  FormControlLabel,
-  Switch,
+  DialogContent,
+  DialogTitle,
+  List,
+  ListItemAvatar,
+  ListItemButton,
+  ListItemText,
+  Stack,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
+  Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { useAtom, useSetAtom } from "jotai";
 import {
@@ -61,6 +62,7 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
   const { reset: resetGame } = useChessActions(gameAtom);
   const [startingPositionInput, setStartingPositionInput] = useState("");
   const [parsingError, setParsingError] = useState("");
+  const fullScreen = useMediaQuery(useTheme().breakpoints.down("sm"));
 
   const bot = BOTS.find((b) => b.id === botId) ?? BOTS[1];
   const botName = `${bot.name} (${bot.label}${bot.approx ? ", elo xấp xỉ" : ""})`;
@@ -101,21 +103,26 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
     setParsingError("");
   };
 
+  const hueOf = (elo: number) =>
+    Math.round(120 - ((elo - 550) / (2500 - 550)) * 120); // green → red as bots get stronger
+
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <DialogTitle marginY={1} variant="h5">
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
+      fullWidth
+      fullScreen={fullScreen}
+    >
+      <DialogTitle variant="h5" fontWeight={700}>
         Ván mới
       </DialogTitle>
-      <DialogContent sx={{ paddingBottom: 0 }}>
-        <Grid
-          container
-          justifyContent="center"
-          alignItems="center"
-          rowGap={3}
-          size={12}
-        >
+      <DialogContent sx={{ pb: 0 }}>
+        <Stack gap={2.5}>
           <ToggleButtonGroup
             exclusive
+            fullWidth
+            color="primary"
             value={mode}
             onChange={(_, v: PlayMode | null) => v && setMode(v)}
           >
@@ -123,116 +130,142 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
             <ToggleButton value="practice">Luyện tập</ToggleButton>
           </ToggleButtonGroup>
 
-          <Typography variant="body2" textAlign="center" width="100%">
+          <Typography variant="body2" color="text.secondary">
             {mode === "rated"
-              ? `Có đồng hồ, không gợi ý, không đi lại. Elo hiện tại của bạn: ${formatRating(loadProfile().rating)}.`
+              ? `Có đồng hồ, không gợi ý, không đi lại. Elo của bạn: ${formatRating(loadProfile().rating)}.`
               : "Không tính giờ. Có nhận xét sau mỗi nước, gợi ý và đi lại."}
           </Typography>
 
-          <FormControl fullWidth>
-            <InputLabel id="bot-select-label">Đối thủ</InputLabel>
-            <Select
-              labelId="bot-select-label"
-              label="Đối thủ"
-              value={bot.id}
-              onChange={(e) => setBotId(e.target.value)}
+          <Stack gap={1}>
+            <Typography fontWeight={700}>Chọn bot</Typography>
+            <List
+              disablePadding
+              sx={{ maxHeight: { xs: "none", sm: 320 }, overflow: "auto" }}
+              aria-label="Danh sách bot"
             >
               {BOTS.map((b) => (
-                <MenuItem key={b.id} value={b.id}>
-                  {b.label} · {b.name}
-                  {b.approx ? " (elo xấp xỉ)" : ""}
-                </MenuItem>
+                <ListItemButton
+                  key={b.id}
+                  selected={b.id === bot.id}
+                  onClick={() => setBotId(b.id)}
+                  sx={{
+                    borderRadius: 1,
+                    mb: 0.5,
+                    border: 2,
+                    borderColor:
+                      b.id === bot.id ? "primary.main" : "transparent",
+                  }}
+                >
+                  <ListItemAvatar>
+                    <Avatar
+                      sx={{
+                        bgcolor: `hsl(${hueOf(b.elo)}, 45%, 38%)`,
+                        color: "#fff",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {b.name[0]}
+                    </Avatar>
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={b.name}
+                    secondary={
+                      b.approx
+                        ? "Stockfish · elo xấp xỉ"
+                        : "Maia · đánh giống người"
+                    }
+                  />
+                  <Typography fontWeight={700}>{b.label}</Typography>
+                </ListItemButton>
               ))}
-            </Select>
-          </FormControl>
+            </List>
+          </Stack>
 
           {mode === "rated" && (
-            <Grid container gap={2} size={12} justifyContent="center">
-              <FormControl sx={{ minWidth: 120 }}>
-                <InputLabel id="minutes-label">Thời gian</InputLabel>
-                <Select
-                  labelId="minutes-label"
-                  label="Thời gian"
-                  value={tc.minutes}
-                  onChange={(e) =>
-                    setTc({ ...tc, minutes: Number(e.target.value) })
-                  }
-                >
-                  {MINUTES.map((m) => (
-                    <MenuItem key={m} value={m}>
-                      {m} phút
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl sx={{ minWidth: 120 }}>
-                <InputLabel id="inc-label">Cộng mỗi nước</InputLabel>
-                <Select
-                  labelId="inc-label"
-                  label="Cộng mỗi nước"
-                  value={tc.increment}
-                  onChange={(e) =>
-                    setTc({ ...tc, increment: Number(e.target.value) })
-                  }
-                >
-                  {INCREMENTS.map((s) => (
-                    <MenuItem key={s} value={s}>
-                      +{s} giây
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
+            <Stack gap={1}>
+              <Typography fontWeight={700}>Thời gian</Typography>
+              <Stack
+                direction="row"
+                gap={1}
+                flexWrap="wrap"
+                role="radiogroup"
+                aria-label="Thời gian mỗi bên"
+              >
+                {MINUTES.map((m) => (
+                  <Chip
+                    key={m}
+                    role="radio"
+                    aria-checked={tc.minutes === m}
+                    label={`${m} phút`}
+                    color={tc.minutes === m ? "primary" : "default"}
+                    variant={tc.minutes === m ? "filled" : "outlined"}
+                    onClick={() => setTc({ ...tc, minutes: m })}
+                    sx={{ minHeight: 44, minWidth: 72, fontWeight: 700 }}
+                  />
+                ))}
+              </Stack>
+              <Stack
+                direction="row"
+                gap={1}
+                flexWrap="wrap"
+                role="radiogroup"
+                aria-label="Cộng thêm mỗi nước"
+              >
+                {INCREMENTS.map((inc) => (
+                  <Chip
+                    key={inc}
+                    role="radio"
+                    aria-checked={tc.increment === inc}
+                    label={inc ? `+${inc} giây` : "Không cộng"}
+                    color={tc.increment === inc ? "primary" : "default"}
+                    variant={tc.increment === inc ? "filled" : "outlined"}
+                    onClick={() => setTc({ ...tc, increment: inc })}
+                    sx={{ minHeight: 44, fontWeight: 700 }}
+                  />
+                ))}
+              </Stack>
+            </Stack>
           )}
 
-          <FormGroup>
-            <FormControlLabel
-              control={
-                <Switch
-                  color="default"
-                  checked={playerColor === Color.White}
-                  onChange={(e) =>
-                    setPlayerColor(e.target.checked ? Color.White : Color.Black)
-                  }
-                />
-              }
-              label={
-                playerColor === Color.White
-                  ? "Bạn cầm quân Trắng"
-                  : "Bạn cầm quân Đen"
-              }
-            />
-          </FormGroup>
+          <Stack gap={1}>
+            <Typography fontWeight={700}>Bạn cầm quân</Typography>
+            <ToggleButtonGroup
+              exclusive
+              fullWidth
+              value={playerColor}
+              onChange={(_, v: Color | null) => v && setPlayerColor(v)}
+            >
+              <ToggleButton value={Color.White}>Trắng</ToggleButton>
+              <ToggleButton value={Color.Black}>Đen</ToggleButton>
+            </ToggleButtonGroup>
+          </Stack>
 
           {mode === "practice" && (
-            <FormControl fullWidth>
-              <TextField
-                label="Thế cờ bắt đầu (FEN hoặc PGN, không bắt buộc)"
-                variant="outlined"
-                multiline
-                value={startingPositionInput}
-                onChange={(e) => setStartingPositionInput(e.target.value)}
-              />
-            </FormControl>
+            <TextField
+              label="Thế cờ bắt đầu (FEN hoặc PGN, không bắt buộc)"
+              variant="outlined"
+              multiline
+              value={startingPositionInput}
+              onChange={(e) => setStartingPositionInput(e.target.value)}
+              error={!!parsingError}
+              helperText={parsingError || " "}
+            />
           )}
-
-          {parsingError && (
-            <Typography color="salmon" textAlign="center" width="100%">
-              {parsingError}
-            </Typography>
-          )}
-        </Grid>
+        </Stack>
       </DialogContent>
-      <DialogActions sx={{ m: 2 }}>
-        <Button
-          variant="outlined"
-          sx={{ marginRight: 2 }}
-          onClick={handleClose}
-        >
+      <DialogActions
+        sx={{ p: 2, pb: "calc(16px + env(safe-area-inset-bottom))", gap: 1 }}
+      >
+        <Button color="inherit" onClick={handleClose}>
           Hủy
         </Button>
-        <Button variant="contained" onClick={handleGameStart}>
-          Bắt đầu
+        <Button
+          variant="contained"
+          size="large"
+          onClick={handleGameStart}
+          sx={{ flex: 1 }}
+        >
+          Chơi với {bot.name} ({bot.label})
         </Button>
       </DialogActions>
     </Dialog>

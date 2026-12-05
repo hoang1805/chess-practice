@@ -103,7 +103,7 @@ export default function BoardContainer() {
 
     // 900 is the md layout breakpoint
     if (window?.innerWidth < 900) {
-      return Math.min(width, height - 150);
+      return Math.min(width - 8, height - 260);
     }
 
     return Math.min(width - 300, height * 0.83);
@@ -121,6 +121,7 @@ export default function BoardContainer() {
       blackPlayer={black}
       boardOrientation={playerColor}
       currentPositionAtom={gameDataAtom}
+      liveClock={mode === "rated" && clock ? clock : undefined}
     />
   );
 }

@@ -1,13 +1,13 @@
 import { Box } from "@mui/material";
 import { Chess, Square } from "chess.js";
 import { useAtomValue } from "jotai";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Arrow, CustomPieces } from "react-chessboard/dist/chessboard/types";
 import { asset } from "@/lib/asset";
-import { useScreenSize } from "@/hooks/useScreenSize";
 import { PIECE_CODES } from "./board";
 import { pieceSetAtom } from "./board/states";
+import { BOARD_DARK, BOARD_LIGHT } from "@/sections/layout/theme";
 
 type Props = {
   fen: string;
@@ -25,9 +25,19 @@ export default function MiniBoard({
   onMove,
 }: Props) {
   const pieceSet = useAtomValue(pieceSetAtom);
-  const screen = useScreenSize();
   const [from, setFrom] = useState<Square | null>(null);
-  const width = Math.min(screen.width - 32, 480);
+  // Size to the parent's width (never wider than the screen): no horizontal scroll on phones.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(320);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) =>
+      setWidth(Math.floor(Math.min(e.contentRect.width, 480)))
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const customPieces = useMemo(
     () =>
@@ -67,19 +77,24 @@ export default function MiniBoard({
   };
 
   return (
-    <Chessboard
-      position={fen}
-      boardWidth={width}
-      boardOrientation={orientation}
-      customPieces={customPieces}
-      customArrows={(arrows ?? []) as Arrow[]}
-      arePiecesDraggable={!!onMove}
-      autoPromoteToQueen
-      onPieceDrop={(a, b) => tryMove(a, b)}
-      onSquareClick={onSquareClick}
-      customSquareStyles={
-        from ? { [from]: { background: "rgba(255, 255, 0, 0.4)" } } : {}
-      }
-    />
+    <Box ref={wrapRef} width="100%" maxWidth={480} mx="auto">
+      <Chessboard
+        position={fen}
+        boardWidth={width}
+        boardOrientation={orientation}
+        customPieces={customPieces}
+        customArrows={(arrows ?? []) as Arrow[]}
+        arePiecesDraggable={!!onMove}
+        autoPromoteToQueen
+        onPieceDrop={(a, b) => tryMove(a, b)}
+        onSquareClick={onSquareClick}
+        customDarkSquareStyle={{ backgroundColor: BOARD_DARK }}
+        customLightSquareStyle={{ backgroundColor: BOARD_LIGHT }}
+        customBoardStyle={{ borderRadius: "4px" }}
+        customSquareStyles={
+          from ? { [from]: { background: "rgba(255, 255, 0, 0.4)" } } : {}
+        }
+      />
+    </Box>
   );
 }

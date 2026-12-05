@@ -13,38 +13,33 @@ export default function Play() {
   useGameLifecycle();
 
   return (
-    <Grid container gap={4} justifyContent="space-evenly" alignItems="start">
+    <Grid
+      container
+      gap={{ xs: 1, md: 4 }}
+      justifyContent="space-evenly"
+      alignItems="start"
+    >
       <PageTitle title="Chơi với bot" />
 
       <Board />
 
       <Grid
         container
-        marginTop={{ xs: 0, md: "2.5em" }}
         justifyContent="center"
         alignItems="center"
-        borderRadius={2}
-        border={1}
-        borderColor={"secondary.main"}
-        size={{
-          xs: 12,
-          md: "grow",
-        }}
+        size={{ xs: 12, md: "grow" }}
+        marginTop={{ xs: 0, md: "2.5em" }}
+        padding={{ xs: 2, md: 3 }}
+        rowGap={2}
         sx={{
-          backgroundColor: "secondary.main",
-          borderColor: "primary.main",
-          borderWidth: 2,
-          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.5)",
-        }}
-        padding={3}
-        rowGap={3}
-        style={{
-          maxWidth: "400px",
+          bgcolor: "background.paper",
+          borderRadius: { md: 2 },
+          maxWidth: { md: 420 },
         }}
       >
         <GameInProgress />
-        {!isGameInProgress && <GameSettingsButton />}
         <GameRecap />
+        {!isGameInProgress && <GameSettingsButton />}
       </Grid>
     </Grid>
   );

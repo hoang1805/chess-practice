@@ -43,8 +43,12 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
         position="static"
         sx={{
           zIndex: (theme) => theme.zIndex.drawer + 1,
-          backgroundColor: darkMode ? "#19191c" : "white",
-          color: darkMode ? "white" : "black",
+          backgroundColor: "background.paper",
+          color: "text.primary",
+          pt: "env(safe-area-inset-top)",
+          boxShadow: "none",
+          borderBottom: 1,
+          borderColor: "divider",
         }}
         enableColorOnDark
       >
