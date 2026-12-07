@@ -30,6 +30,94 @@ export const RULES_LESSONS: Lesson[] = [
     ],
   },
   {
+    id: "ky-hieu",
+    course: "rules",
+    title: "Cách đọc ký hiệu nước đi",
+    sections: [
+      {
+        text: "Mỗi ô có tên = cột + hàng. Cột ghi chữ a → h (trái sang phải, nhìn từ phía Trắng), hàng ghi số 1 → 8 (từ phía Trắng lên). Ví dụ e4 là cột e, hàng 4. Chữ và số in ở mép bàn cờ để bạn dò.",
+        fen: START,
+        arrows: [["e2", "e4"]],
+      },
+      {
+        text: "Chữ cái đầu cho biết quân nào đi (viết tắt tiếng Anh): K = Vua, Q = Hậu, R = Xe, B = Tượng, N = Mã. Tốt không có chữ cái: chỉ ghi ô đến. Vì vậy “e4” nghĩa là Tốt đi tới e4, còn “Nf3” nghĩa là Mã đi tới f3.",
+      },
+      {
+        text: "Bài tập: app ghi ký hiệu, bạn đi đúng nước đó trên bàn cờ.",
+        exercise: {
+          fen: START,
+          solution: ["e2e4"],
+          prompt: "Đi nước: e4 (Tốt tới e4)",
+        },
+      },
+      {
+        text: "Mã viết là N.",
+        exercise: { fen: START, solution: ["g1f3"], prompt: "Đi nước: Nf3" },
+      },
+      {
+        text: "Chữ “x” nghĩa là ăn quân. Khi Tốt ăn, ghi thêm cột mà Tốt đang đứng: “exd5” = Tốt cột e ăn quân ở d5.",
+        exercise: {
+          fen: "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+          solution: ["e4d5"],
+          prompt: "Đi nước: exd5",
+        },
+      },
+      {
+        text: "Dấu “+” nghĩa là nước đó chiếu Vua. “Bb5+” = Tượng đi tới b5 và chiếu.",
+        exercise: {
+          fen: "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+          solution: ["f1b5"],
+          prompt: "Đi nước: Bb5+",
+        },
+      },
+      {
+        text: "“O-O” là nhập thành cánh Vua (phía phải), “O-O-O” là nhập thành cánh Hậu (phía trái). Bạn kéo Vua sang 2 ô, hoặc kéo Vua lên Xe đều được.",
+        exercise: {
+          fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          solution: ["e1g1"],
+          prompt: "Đi nước: O-O",
+        },
+      },
+      {
+        text: "Khi hai quân cùng loại cùng đi được tới một ô, ghi thêm cột (hoặc hàng) xuất phát để phân biệt. Ở đây cả hai Mã đều tới được d2. “Nbd2” = Mã đang ở cột b đi tới d2.",
+        exercise: {
+          fen: "rnbqkbnr/pppp1ppp/8/4p3/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 0 3",
+          solution: ["b1d2"],
+          prompt: "Đi nước: Nbd2",
+        },
+      },
+      {
+        text: "“=Q” nghĩa là phong cấp thành Hậu. “e8=Q+” = Tốt đi tới e8, thành Hậu, và chiếu.",
+        exercise: {
+          fen: "1k6/4P3/8/8/8/8/8/4K3 w - - 0 1",
+          solution: ["e7e8q"],
+          prompt: "Đi nước: e8=Q+",
+        },
+      },
+      {
+        text: "Dấu “#” nghĩa là chiếu hết.",
+        exercise: {
+          fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+          solution: ["e1e8"],
+          goal: "mate",
+          mateIn: 1,
+          prompt: "Đi nước: Re8#",
+        },
+      },
+      {
+        text: "Số thứ tự: “1. e4 e5 2. Nf3” = nước 1 Trắng đi e4, Đen đi e5; nước 2 Trắng đi Nf3. Nước của Đen đứng riêng thì ghi ba chấm: “1... Nf6” = nước 1 của Đen là Mã tới f6. Bài này bạn cầm quân Đen (bàn cờ được lật lại).",
+        exercise: {
+          fen: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          solution: ["g8f6"],
+          prompt: "Đi nước: 1... Nf6",
+        },
+      },
+      {
+        text: "Đọc thử nhận xét trong app: “Nước tốt hơn: Nxh4, ví dụ Nxh4 d5 exd5” = nên đi Mã ăn quân ở h4, sau đó Đen đẩy Tốt tới d5, rồi Tốt cột e ăn ở d5. “Đánh giá: Trắng hơn khoảng 0.9” = Trắng đang hơn gần bằng 1 Tốt.",
+      },
+    ],
+  },
+  {
     id: "tot",
     course: "rules",
     title: "Quân Tốt",
