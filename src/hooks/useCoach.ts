@@ -6,6 +6,7 @@ import { getMovesClassification } from "@/lib/engine/helpers/moveClassification"
 import { createEvalQueue } from "@/lib/evalQueue";
 import { evalAfterMove } from "@/lib/evalAfterMove";
 import { explainMove } from "@/lib/explain/explainMove";
+import { planAdvice } from "@/lib/explain/planAdvice";
 import { CLASSIFICATION_VI } from "@/lib/explain/labels";
 import { moveLineUciToSan } from "@/lib/chess";
 import { MoveClassification } from "@/types/enums";
@@ -110,5 +111,17 @@ export const useCoach = (
     return best ? moveLineUciToSan(fen)(best) : undefined;
   };
 
-  return { feedback, hint, busy };
+  // "Nên làm gì?": the checklist always works from chess.js; the engine adds the concrete plan.
+  const plan = async (): Promise<string[]> => {
+    if (!queue) return planAdvice(fen);
+    const keep = target ? [target.before, target.after] : [];
+    try {
+      const evals = await queue.request([...keep, fen]);
+      return planAdvice(fen, evals[evals.length - 1]);
+    } catch {
+      return planAdvice(fen);
+    }
+  };
+
+  return { feedback, hint, plan, busy };
 };
