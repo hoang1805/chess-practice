@@ -386,3 +386,21 @@ export const formatUciPv = (fen: string, uciMoves: string[]): string[] => {
     return uci;
   });
 };
+
+// Chess.com/Lichess convention: moving the king onto its own rook means castling on that side.
+export const castlingTarget = (
+  fen: string,
+  from: string,
+  to: string
+): string => {
+  const g = new Chess(fen);
+  const king = g.get(from as Square);
+  const rook = g.get(to as Square);
+  if (king?.type !== "k" || rook?.type !== "r" || rook.color !== king.color)
+    return to;
+  const kingside = to[0] > from[0];
+  const castle = g
+    .moves({ square: from as Square, verbose: true })
+    .find((m) => (kingside ? m.isKingsideCastle() : m.isQueensideCastle()));
+  return castle?.to ?? to;
+};

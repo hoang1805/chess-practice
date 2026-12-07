@@ -25,7 +25,18 @@ export default function MoveInfo() {
     return moveLineUciToSan(lastPosition)(bestMove);
   }, [bestMove, board]);
 
-  if (board.history().length === 0) return null;
+  if (board.history().length === 0) {
+    return (
+      <Typography
+        fontSize="0.9rem"
+        color="text.secondary"
+        textAlign="center"
+        marginTop={0.5}
+      >
+        Bấm ▶ (nước tiếp theo) để xem nhận xét từng nước.
+      </Typography>
+    );
+  }
 
   if (!bestMoveSan) {
     return (
@@ -62,6 +73,7 @@ export default function MoveInfo() {
           before: position.lastEval,
           after: position.eval,
           classification: moveClassification,
+          opening: position.eval?.opening,
         }).slice(moveClassification ? 1 : 0)
       : [];
 

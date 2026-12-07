@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Arrow, CustomPieces } from "react-chessboard/dist/chessboard/types";
 import { asset } from "@/lib/asset";
+import { castlingTarget } from "@/lib/chess";
 import { PIECE_CODES } from "./board";
 import { pieceSetAtom } from "./board/states";
 import { BOARD_DARK, BOARD_LIGHT } from "@/sections/layout/theme";
@@ -60,9 +61,10 @@ export default function MiniBoard({
   const tryMove = (a: Square, b: Square) => {
     if (!onMove) return false;
     const piece = new Chess(fen).get(a);
+    const to = castlingTarget(fen, a, b);
     const promo =
-      piece?.type === "p" && (b[1] === "8" || b[1] === "1") ? "q" : "";
-    return onMove(a + b + promo);
+      piece?.type === "p" && (to[1] === "8" || to[1] === "1") ? "q" : "";
+    return onMove(a + to + promo);
   };
 
   const onSquareClick = (sq: Square) => {
