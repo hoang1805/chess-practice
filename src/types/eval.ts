@@ -45,6 +45,8 @@ export interface EvaluatePositionWithUpdateParams {
   fen: string;
   depth?: number;
   multiPv?: number;
+  /** Also stop after this many ms (whichever comes first with depth). */
+  movetime?: number;
   setPartialEval?: (positionEval: PositionEval) => void;
 }
 
