@@ -76,4 +76,4 @@ export const PIECE_SETS = [
 // Stockfish depth for practice-mode feedback; tuned on the iPhone XS Max via /bench (plan Task 4).
 export const PRACTICE_DEPTH = 18;
 // Hard cap per practice evaluation, so a complex position never stalls the coach.
-export const PRACTICE_MOVETIME_MS = 1200;
+export const PRACTICE_MOVETIME_MS = 800;

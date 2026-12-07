@@ -6,7 +6,10 @@ export const BASE_PATH = "/chess-practice";
 const nextConfig = (phase: string): NextConfig => ({
   output: phase === PHASE_PRODUCTION_BUILD ? "export" : undefined,
   basePath: BASE_PATH,
-  env: { NEXT_PUBLIC_BASE_PATH: BASE_PATH },
+  env: {
+    NEXT_PUBLIC_BASE_PATH: BASE_PATH,
+    NEXT_PUBLIC_VERSION: process.env.GITHUB_SHA?.slice(0, 7) ?? "dev",
+  },
   trailingSlash: false,
   reactStrictMode: true,
   reactCompiler: true,
