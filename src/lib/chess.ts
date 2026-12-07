@@ -404,3 +404,13 @@ export const castlingTarget = (
     .find((m) => (kingside ? m.isKingsideCastle() : m.isQueensideCastle()));
   return castle?.to ?? to;
 };
+
+// A copy of the game rewound to `ply` half-moves (keeps headers/start FEN and move history).
+export const gameAtPly = (game: Chess, ply: number): Chess => {
+  const copy = new Chess();
+  copy.loadPgn(game.pgn());
+  const undo =
+    copy.history().length - Math.max(0, Math.min(ply, copy.history().length));
+  for (let i = 0; i < undo; i++) copy.undo();
+  return copy;
+};
