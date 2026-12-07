@@ -29,8 +29,23 @@ const StyledIconButtonLink = styled("a")({
   },
 });
 
+// A home-screen app has no browser reload button: fetch the newest version first (if any), then reload.
+const reloadApp = async () => {
+  const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
+  const reg = await sw?.getRegistration().catch(() => undefined);
+  await reg?.update().catch(() => undefined);
+  if (sw && (reg?.installing || reg?.waiting)) {
+    await new Promise((done) => {
+      sw.addEventListener("controllerchange", done, { once: true });
+      setTimeout(done, 15000);
+    });
+  }
+  location.reload();
+};
+
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -84,6 +99,18 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
               Luyện Cờ Vua
             </Typography>
           </NavLink>
+
+          <IconButton
+            color="inherit"
+            aria-label="Tải lại app"
+            disabled={reloading}
+            onClick={() => {
+              setReloading(true);
+              reloadApp();
+            }}
+          >
+            <Icon icon="mdi:refresh" />
+          </IconButton>
 
           <StyledIconButtonLink
             href="https://github.com/hoang1805/chess-practice"
