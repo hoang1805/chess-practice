@@ -21,3 +21,7 @@ export const flaggedSideAtom = atom<Side | null>(null);
 export const ratingChangeAtom = atom<{ before: number; after: number } | null>(
   null
 );
+
+// Browsing earlier moves of the current game: null = live position.
+export const viewPlyAtom = atom<number | null>(null);
+export const viewGameAtom = atom(new Chess());

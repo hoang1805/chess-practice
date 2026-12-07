@@ -9,6 +9,8 @@ import {
   clockAtom,
   timeControlAtom,
   endReasonAtom,
+  viewPlyAtom,
+  viewGameAtom,
 } from "./states";
 import { useChessActions } from "@/hooks/useChessActions";
 import { useEffect, useMemo } from "react";
@@ -109,13 +111,20 @@ export default function BoardContainer() {
     return Math.min(width - 300, height * 0.83);
   }, [screenSize]);
 
-  useGameData(gameAtom, gameDataAtom);
+  const [viewPly, setViewPly] = useAtom(viewPlyAtom);
+  const plies = game.history().length;
+  // A new move (yours or the bot's) brings the board back to the live position.
+  useEffect(() => setViewPly(null), [plies, setViewPly]);
+  const viewing = viewPly !== null;
+  const shownAtom = viewing ? viewGameAtom : gameAtom;
+
+  useGameData(shownAtom, gameDataAtom);
 
   return (
     <Board
       id="PlayBoard"
-      canPlay={isGameInProgress ? playerColor : false}
-      gameAtom={gameAtom}
+      canPlay={isGameInProgress && !viewing ? playerColor : false}
+      gameAtom={shownAtom}
       boardSize={boardSize}
       whitePlayer={white}
       blackPlayer={black}
