@@ -37,3 +37,32 @@ describe("computeEstimatedElo", () => {
     expect(Math.abs((est?.white ?? 0) - 1200)).toBeLessThan(60);
   });
 });
+
+describe("computeEstimatedElo anchored on the players' ratings (own games)", () => {
+  // Black (a 400 bot) blunders at once; White then coasts sloppily while winning.
+  const lopsided = [20, 30, 900];
+  for (let i = 0; i < 30; i++) lopsided.push(i % 2 === 0 ? 750 : 900);
+
+  test("always gives an estimate, even when the game was decided early", () => {
+    const est = computeEstimatedElo(game(lopsided), 400, 400);
+    expect(est?.white).toBeDefined();
+    expect(est?.black).toBeDefined();
+  });
+
+  test("never strays more than 400 from the player's rating", () => {
+    const est = computeEstimatedElo(game(lopsided), 400, 400);
+    expect(est!.white!).toBeLessThanOrEqual(800);
+    expect(est!.white!).toBeGreaterThanOrEqual(0);
+    const perfect = Array.from({ length: 40 }, () => 20);
+    expect(computeEstimatedElo(game(perfect), 600, 400)!.white!).toBe(1000);
+  });
+});
+
+test("a game of only a few moves gives no estimate, even with ratings", () => {
+  const est = computeEstimatedElo(
+    game([20, 25, 20, 30, 25, 30, 20, 25, 20]),
+    400,
+    400
+  ); // 4 moves each
+  expect(est?.white).toBeUndefined();
+});

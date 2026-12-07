@@ -1,43 +1,43 @@
 export type Bot = {
   id: string;
   name: string;
-  label: string; // chess.com-scale label shown to the user
+  label: string; // chess.com rating, as shown to the user
+  rating: number; // same, as a number
   engine: "maia" | "stockfish";
   elo: number; // Maia selfElo / Stockfish UCI_Elo; also the opponent rating for updateRating
-  approx: boolean;
 };
 
 const maia = (label: string, name: string, elo: number): Bot => ({
   id: `maia-${elo}`,
   name,
   label,
+  rating: Number(label),
   engine: "maia",
   elo,
-  approx: false,
 });
 
 const stockfish = (label: string, name: string, elo: number): Bot => ({
   id: `sf-${elo}`,
   name,
   label,
+  rating: Number(label),
   engine: "stockfish",
   elo,
-  approx: true,
 });
 
 export const BOTS: Bot[] = [
-  maia("~200", "Bé Na", 550),
-  maia("~400", "Tí", 800),
-  maia("~600", "Tèo", 979),
-  maia("~800", "Bin", 1165),
-  maia("~1000", "Lan", 1352),
-  maia("~1200", "Minh", 1518),
-  maia("~1400", "Hùng", 1659),
-  maia("~1600", "Thảo", 1793),
-  maia("~1800", "Quân", 1938),
-  maia("~2000", "Thầy Sơn", 2100),
-  stockfish("~2200", "Kiện tướng", 2200),
-  stockfish("~2500", "Đại kiện tướng", 2500),
+  maia("200", "Bé Na", 550),
+  maia("400", "Tí", 800),
+  maia("600", "Tèo", 979),
+  maia("800", "Bin", 1165),
+  maia("1000", "Lan", 1352),
+  maia("1200", "Minh", 1518),
+  maia("1400", "Hùng", 1659),
+  maia("1600", "Thảo", 1793),
+  maia("1800", "Quân", 1938),
+  maia("2000", "Thầy Sơn", 2100),
+  stockfish("2200", "Kiện tướng", 2200),
+  stockfish("2500", "Đại kiện tướng", 2500),
 ];
 
 export const recommendBot = (rating: number): Bot =>

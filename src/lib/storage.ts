@@ -12,7 +12,8 @@ export type Profile = {
     rating: number;
     botId: string;
     result: GameResult;
-    estimatedElo?: number;
+    /** Per-game rating from move quality, chess.com scale (older `estimatedElo` values were inflated and are ignored). */
+    gameRating?: number;
   }[];
 };
 
@@ -47,7 +48,7 @@ export const recordRatedResult = (
   p: Profile,
   bot: Bot,
   result: GameResult,
-  estimatedElo?: number
+  gameRating?: number
 ): Profile => {
   const rating = updateRating(p.rating, bot.elo, result, p.ratedGames);
   return {
@@ -60,7 +61,7 @@ export const recordRatedResult = (
         rating,
         botId: bot.id,
         result,
-        estimatedElo,
+        gameRating,
       },
     ],
   };
@@ -91,7 +92,7 @@ export const applyEstimate = (
   const entry = profile.history[pending.historyIndex];
   const value = pending.color === "w" ? estimate.white : estimate.black;
   if (entry && value !== undefined) {
-    entry.estimatedElo = Math.round(value);
+    entry.gameRating = Math.round(value);
     saveProfile(profile);
   }
   localStorage.removeItem(PENDING_KEY);

@@ -1,10 +1,6 @@
 import { Chess } from "chess.js";
 import { useEffect, useMemo, useState } from "react";
-import {
-  DEFAULT_ENGINE,
-  PRACTICE_DEPTH,
-  PRACTICE_MOVETIME_MS,
-} from "@/constants";
+import { DEFAULT_ENGINE, PRACTICE_DEPTH } from "@/constants";
 import { useEngine } from "@/hooks/useEngine";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
 import { createEvalQueue } from "@/lib/evalQueue";
@@ -39,7 +35,6 @@ export const useCoach = (
               fen,
               depth: PRACTICE_DEPTH,
               multiPv: 2,
-              movetime: PRACTICE_MOVETIME_MS,
             })
           )
         : null,

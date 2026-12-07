@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  toChesscom,
   chesscomToLichess,
   formatRating,
   lichessToChesscom,
@@ -16,11 +17,20 @@ describe("rating conversion", () => {
   test("chess.com → lichess", () => {
     expect(chesscomToLichess(1000)).toBeCloseTo(1352, -1);
   });
-  test("formatRating clamps the unreliable ends", () => {
-    expect(formatRating(700)).toBe("dưới ~400");
-    expect(formatRating(1600)).toBe("~1320");
-    expect(formatRating(9999)).toBe(formatRating(2800));
-    expect(formatRating(Number.NaN)).toBe("dưới ~400");
+  test("ratings show as exact whole numbers on the chess.com scale", () => {
+    expect(formatRating(1600)).toBe(
+      String(Math.round(lichessToChesscom(1600)))
+    );
+    expect(formatRating(1600)).not.toContain("~");
+    expect(toChesscom(1600)).toBe(Math.round(lichessToChesscom(1600)));
+  });
+  test("below Lichess 800 the scale continues one-for-one (no 'dưới ~400')", () => {
+    expect(toChesscom(700)).toBe(toChesscom(800) - 100);
+    expect(toChesscom(400)).toBeLessThan(toChesscom(700));
+    expect(formatRating(Number.NaN)).toBe(String(toChesscom(800)));
+  });
+  test("above 2800 it also continues one-for-one", () => {
+    expect(toChesscom(2900)).toBe(toChesscom(2800) + 100);
   });
 });
 
@@ -40,30 +50,29 @@ describe("updateRating", () => {
 describe("bots", () => {
   test("ladder labels in order", () => {
     expect(BOTS.map((b) => b.label)).toEqual([
-      "~200",
-      "~400",
-      "~600",
-      "~800",
-      "~1000",
-      "~1200",
-      "~1400",
-      "~1600",
-      "~1800",
-      "~2000",
-      "~2200",
-      "~2500",
+      "200",
+      "400",
+      "600",
+      "800",
+      "1000",
+      "1200",
+      "1400",
+      "1600",
+      "1800",
+      "2000",
+      "2200",
+      "2500",
     ]);
     expect(BOTS.map((b) => b.elo)).toEqual([
       550, 800, 979, 1165, 1352, 1518, 1659, 1793, 1938, 2100, 2200, 2500,
     ]);
   });
-  test("only the Stockfish bots are approximate", () => {
-    expect(BOTS.filter((b) => b.approx).map((b) => b.engine)).toEqual([
-      "stockfish",
-      "stockfish",
+  test("each bot has its chess.com rating as a number", () => {
+    expect(BOTS.map((b) => b.rating)).toEqual([
+      200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500,
     ]);
   });
   test("recommendBot picks the closest internal elo", () => {
-    expect(recommendBot(1170).label).toBe("~800");
+    expect(recommendBot(1170).label).toBe("800");
   });
 });

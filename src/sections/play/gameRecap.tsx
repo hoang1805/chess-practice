@@ -7,12 +7,15 @@ import {
   modeAtom,
   playerColorAtom,
   ratingChangeAtom,
+  selectedBotIdAtom,
 } from "./states";
 import { Button, Chip, Stack, Typography } from "@mui/material";
 import { setGameHeaders } from "@/lib/chess";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useRouter } from "next/router";
-import { formatRating } from "@/lib/rating";
+import { formatRating, toChesscom } from "@/lib/rating";
+import { BOTS } from "@/data/bots";
+import { Color } from "@/types/enums";
 import { loadProfile, setPendingEstimate } from "@/lib/storage";
 
 export default function GameRecap() {
@@ -23,6 +26,7 @@ export default function GameRecap() {
   const flaggedSide = useAtomValue(flaggedSideAtom);
   const mode = useAtomValue(modeAtom);
   const ratingChange = useAtomValue(ratingChangeAtom);
+  const botId = useAtomValue(selectedBotIdAtom);
   const { addGame } = useGameDatabase();
   const router = useRouter();
 
@@ -51,7 +55,16 @@ export default function GameRecap() {
   };
 
   const handleOpenGameAnalysis = async () => {
+    // Ratings in the PGN (chess.com scale) anchor the per-game estimate and show on the review.
+    const bot = BOTS.find((b) => b.id === botId) ?? BOTS[1];
+    const me = {
+      name: "Bạn",
+      rating: toChesscom(ratingChange?.before ?? loadProfile().rating),
+    };
+    const them = { name: bot.name, rating: bot.rating };
     const gameToAnalysis = setGameHeaders(game, {
+      white: playerColor === Color.White ? me : them,
+      black: playerColor === Color.White ? them : me,
       resigned: endReason === "resign" ? playerColor : undefined,
     });
     const gameId = await addGame(gameToAnalysis);
