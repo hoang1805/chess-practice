@@ -8,6 +8,7 @@ import {
 import { useEngine } from "@/hooks/useEngine";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
 import { createEvalQueue } from "@/lib/evalQueue";
+import { evalAfterMove } from "@/lib/evalAfterMove";
 import { explainMove } from "@/lib/explain/explainMove";
 import { CLASSIFICATION_VI } from "@/lib/explain/labels";
 import { moveLineUciToSan } from "@/lib/chess";
@@ -61,8 +62,15 @@ export const useCoach = (
     let alive = true;
     setBusy(true);
     const uci = target.from + target.to + (target.promotion ?? "");
-    queue
-      .request([target.before, target.after])
+    const evaluate = async () => {
+      const [before] = await queue.request([target.before]); // usually prefetched already
+      // Playing a move the engine itself suggested (e.g. the hint) needs no new search.
+      const after =
+        evalAfterMove(before, uci) ??
+        (await queue.request([target.before, target.after]))[1];
+      return [before, after];
+    };
+    evaluate()
       .then(([before, after]) => {
         if (!alive) return;
         const classified = getMovesClassification(

@@ -3,6 +3,7 @@ import { Icon } from "@iconify/react";
 import {
   Box,
   Drawer,
+  Typography,
   List,
   ListItem,
   ListItemButton,
@@ -49,6 +50,13 @@ export default function NavMenu({ open, onClose }: Props) {
             </ListItem>
           ))}
         </List>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ px: 3, py: 2 }}
+        >
+          Phiên bản {process.env.NEXT_PUBLIC_VERSION}
+        </Typography>
       </Box>
     </Drawer>
   );
