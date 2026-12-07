@@ -65,7 +65,7 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
   const fullScreen = useMediaQuery(useTheme().breakpoints.down("sm"));
 
   const bot = BOTS.find((b) => b.id === botId) ?? BOTS[1];
-  const botName = `${bot.name} (${bot.label}${bot.approx ? ", elo xấp xỉ" : ""})`;
+  const botName = bot.name;
 
   const handleGameStart = () => {
     setParsingError("");
@@ -170,8 +170,8 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
                   <ListItemText
                     primary={b.name}
                     secondary={
-                      b.approx
-                        ? "Stockfish · elo xấp xỉ"
+                      b.engine === "stockfish"
+                        ? "Stockfish"
                         : "Maia · đánh giống người"
                     }
                   />

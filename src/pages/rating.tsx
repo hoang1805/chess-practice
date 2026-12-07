@@ -22,11 +22,10 @@ import {
 } from "recharts";
 import { PageTitle } from "@/components/pageTitle";
 import { BOTS, recommendBot } from "@/data/bots";
-import { formatRating, lichessToChesscom } from "@/lib/rating";
+import { formatRating, toChesscom } from "@/lib/rating";
 import { loadProfile, Profile } from "@/lib/storage";
 
-const chartValue = (lichess: number) =>
-  Math.round(lichessToChesscom(Math.min(Math.max(lichess, 800), 2800)));
+const chartValue = toChesscom;
 
 export default function Rating() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -41,7 +40,7 @@ export default function Rating() {
   ];
   const estimates = profile.history
     .slice(-10)
-    .flatMap((h) => (h.estimatedElo ? [h.estimatedElo] : []));
+    .flatMap((h) => (h.gameRating ? [h.gameRating] : []));
   const avgEstimate = estimates.length
     ? estimates.reduce((a, b) => a + b, 0) / estimates.length
     : null;
@@ -74,8 +73,7 @@ export default function Rating() {
         {provisional && <Chip color="warning" label="Tạm tính (dưới 10 ván)" />}
       </Stack>
       <Typography variant="body2" textAlign="center">
-        Elo quy đổi xấp xỉ sang thang chess.com từ thang Lichess (thang mà bot
-        Maia được huấn luyện).
+        Elo theo thang chess.com.
       </Typography>
 
       {profile.history.length > 0 && (
@@ -93,13 +91,13 @@ export default function Rating() {
             <YAxis
               domain={["auto", "auto"]}
               label={{
-                value: "~elo chess.com",
+                value: "elo chess.com",
                 angle: -90,
                 position: "insideLeft",
               }}
             />
             <Tooltip
-              formatter={(v) => [`~${v}`, "Elo"]}
+              formatter={(v) => [`${v}`, "Elo"]}
               labelFormatter={(n) => `Sau ván ${n}`}
             />
             <Line
@@ -118,7 +116,6 @@ export default function Rating() {
         <b>
           {next.label} · {next.name}
         </b>
-        {next.approx ? " (elo xấp xỉ)" : ""}
       </Typography>
       <Button component={NextLink} href="/play" variant="contained">
         Chơi ván tính điểm
@@ -127,7 +124,7 @@ export default function Rating() {
       {avgEstimate !== null && (
         <Typography variant="body2" textAlign="center">
           Elo ước lượng từ chất lượng nước đi ({estimates.length} ván gần nhất
-          đã phân tích): {formatRating(avgEstimate)}. Chỉ để tham khảo.
+          đã phân tích): {Math.round(avgEstimate)}. Chỉ để tham khảo.
         </Typography>
       )}
 

@@ -20,15 +20,21 @@ export const lichessToChesscom = (x: number): number =>
 export const chesscomToLichess = (x: number): number =>
   poly(CHESSCOM_TO_LICHESS, x);
 
-// Below Lichess 800 the curve flattens unrealistically; above 2800 it has no data.
-const MIN_RELIABLE = 800;
-const MAX_RELIABLE = 2800;
+// The fitted curve only covers Lichess 800–2800; outside it, continue one-for-one from its ends.
+const MIN_FIT = 800;
+const MAX_FIT = 2800;
 
-export const formatRating = (lichess: number): string => {
-  if (!(lichess >= MIN_RELIABLE)) return "dưới ~400";
-  const chesscom = lichessToChesscom(Math.min(lichess, MAX_RELIABLE));
-  return `~${Math.round(chesscom / 10) * 10}`;
+export const toChesscom = (lichess: number): number => {
+  const x = Number.isFinite(lichess) ? lichess : MIN_FIT;
+  if (x < MIN_FIT)
+    return Math.round(lichessToChesscom(MIN_FIT) - (MIN_FIT - x));
+  if (x > MAX_FIT)
+    return Math.round(lichessToChesscom(MAX_FIT) + (x - MAX_FIT));
+  return Math.round(lichessToChesscom(x));
 };
+
+export const formatRating = (lichess: number): string =>
+  String(toChesscom(lichess));
 
 export const updateRating = (
   rating: number,

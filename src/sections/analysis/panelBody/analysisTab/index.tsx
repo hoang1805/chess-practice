@@ -7,11 +7,10 @@ import {
 import { useAtomValue } from "jotai";
 import { boardAtom, gameAtom, gameEvalAtom } from "../../states";
 import PlayersMetric from "./playersMetric";
-import { formatRating } from "@/lib/rating";
 
-// "—": too few moves were played while the game was still undecided to judge.
+// Own games carry chess.com-scale ratings, so the estimate is already on that scale.
 const estimateLabel = (elo?: number) =>
-  elo === undefined ? "—" : formatRating(elo);
+  elo === undefined ? "—" : String(Math.round(elo));
 import MoveInfo from "./moveInfo";
 import Opening from "./opening";
 import EngineLines from "./engineLines";

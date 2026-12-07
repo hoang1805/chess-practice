@@ -49,7 +49,7 @@ test("recordRatedResult updates rating, count and history", () => {
     rating: p.rating,
     botId: BOTS[2].id,
     result: 1,
-    estimatedElo: 1234,
+    gameRating: 1234,
   });
   saveProfile(p);
   expect(loadProfile()).toEqual(p);
@@ -66,16 +66,36 @@ test("a reviewed rated game stores its per-game estimate once", () => {
   saveProfile(recordRatedResult(loadProfile(), BOTS[1], 1));
   setPendingEstimate({ gameId: 7, historyIndex: 0, color: "b" });
   applyEstimate(8, { white: 1000, black: 1500 }); // other game: ignored
-  expect(loadProfile().history[0].estimatedElo).toBeUndefined();
+  expect(loadProfile().history[0].gameRating).toBeUndefined();
   applyEstimate(7, { white: 1000, black: 1500.4 });
-  expect(loadProfile().history[0].estimatedElo).toBe(1500);
+  expect(loadProfile().history[0].gameRating).toBe(1500);
   applyEstimate(7, { white: 1000, black: 900 }); // pending cleared: no overwrite
-  expect(loadProfile().history[0].estimatedElo).toBe(1500);
+  expect(loadProfile().history[0].gameRating).toBe(1500);
 });
 
 test("an unknown per-game estimate is not stored", () => {
   saveProfile(recordRatedResult(loadProfile(), BOTS[1], 1));
   setPendingEstimate({ gameId: 9, historyIndex: 0, color: "w" });
   applyEstimate(9, { black: 1500 });
-  expect(loadProfile().history[0].estimatedElo).toBeUndefined();
+  expect(loadProfile().history[0].gameRating).toBeUndefined();
+});
+
+test("old inflated estimates (stored as estimatedElo) are ignored", () => {
+  localStorage.setItem(
+    "cp:profile",
+    JSON.stringify({
+      rating: 800,
+      ratedGames: 1,
+      history: [
+        {
+          date: "x",
+          rating: 800,
+          botId: "maia-800",
+          result: 1,
+          estimatedElo: 1900,
+        },
+      ],
+    })
+  );
+  expect(loadProfile().history[0].gameRating).toBeUndefined();
 });
