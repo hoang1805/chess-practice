@@ -1,13 +1,17 @@
 import { Chess } from "chess.js";
-import { useEffect, useRef, useState } from "react";
-import { DEFAULT_ENGINE, PRACTICE_DEPTH } from "@/constants";
+import { useEffect, useMemo, useState } from "react";
+import {
+  DEFAULT_ENGINE,
+  PRACTICE_DEPTH,
+  PRACTICE_MOVETIME_MS,
+} from "@/constants";
 import { useEngine } from "@/hooks/useEngine";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
+import { createEvalQueue } from "@/lib/evalQueue";
 import { explainMove } from "@/lib/explain/explainMove";
 import { CLASSIFICATION_VI } from "@/lib/explain/labels";
 import { moveLineUciToSan } from "@/lib/chess";
 import { MoveClassification } from "@/types/enums";
-import { PositionEval } from "@/types/eval";
 
 export type CoachFeedback = {
   san: string;
@@ -25,54 +29,50 @@ export const useCoach = (
   const engine = useEngine(enabled ? DEFAULT_ENGINE : undefined);
   const [feedback, setFeedback] = useState<CoachFeedback | undefined>();
   const [busy, setBusy] = useState(false);
-  const cache = useRef(new Map<string, Promise<PositionEval>>());
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
-  // One engine, one job at a time: a new evaluation would stop the running one.
-  const evaluate = (fen: string): Promise<PositionEval> => {
-    if (!engine) return Promise.reject(new Error("engine not ready"));
-    let p = cache.current.get(fen);
-    if (!p) {
-      p = queue.current.then(() =>
-        engine.evaluatePositionWithUpdate({
-          fen,
-          depth: PRACTICE_DEPTH,
-          multiPv: 2,
-        })
-      );
-      queue.current = p.catch(() => undefined);
-      cache.current.set(fen, p);
-    }
-    return p;
-  };
+  const queue = useMemo(
+    () =>
+      engine
+        ? createEvalQueue((fen) =>
+            engine.evaluatePositionWithUpdate({
+              fen,
+              depth: PRACTICE_DEPTH,
+              multiPv: 2,
+              movetime: PRACTICE_MOVETIME_MS,
+            })
+          )
+        : null,
+    [engine]
+  );
 
+  // The player's latest move, even after the bot has replied (the reply must not cancel it).
   const history = game.history({ verbose: true });
-  const last = history.at(-1);
-  const plies = history.length;
+  const idx = history.map((m) => m.color).lastIndexOf(playerColor);
+  const target = idx >= 0 ? history[idx] : undefined;
+  const key = target ? `${idx}:${target.after}` : "";
+  const fen = game.fen();
 
   useEffect(() => {
-    if (!enabled || !engine) return;
-    // Pre-evaluate the position the player is about to move in.
-    if (game.turn() === playerColor && !game.isGameOver()) evaluate(game.fen());
-
-    if (!last || last.color !== playerColor) {
-      if (!last) setFeedback(undefined);
+    if (!enabled || !queue) return;
+    if (!target) {
+      setFeedback(undefined);
       return;
     }
     let alive = true;
     setBusy(true);
-    const uci = last.from + last.to + (last.promotion ?? "");
-    Promise.all([evaluate(last.before), evaluate(last.after)])
+    const uci = target.from + target.to + (target.promotion ?? "");
+    queue
+      .request([target.before, target.after])
       .then(([before, after]) => {
         if (!alive) return;
         const classified = getMovesClassification(
           [before, after],
           [uci],
-          [last.before, last.after]
+          [target.before, target.after]
         )[1];
         const classification = classified.moveClassification;
         const sentences = explainMove({
-          fenBefore: last.before,
+          fenBefore: target.before,
           uci,
           before,
           after,
@@ -80,7 +80,7 @@ export const useCoach = (
           opening: classified.opening,
         });
         setFeedback({
-          san: last.san,
+          san: target.san,
           classification,
           label: classification ? CLASSIFICATION_VI[classification] : "",
           sentences: classification ? sentences.slice(1) : sentences,
@@ -91,12 +91,20 @@ export const useCoach = (
     return () => {
       alive = false;
     };
-  }, [plies, engine, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, queue, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Pre-evaluate the position the player is about to move in, so their next feedback needs one job.
+  useEffect(() => {
+    if (enabled && queue && game.turn() === playerColor && !game.isGameOver())
+      queue.prefetch(fen);
+  }, [fen, queue, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hint = async (): Promise<string | undefined> => {
-    if (game.turn() !== playerColor) return undefined;
-    const ev = await evaluate(game.fen());
-    return ev.bestMove ? moveLineUciToSan(game.fen())(ev.bestMove) : undefined;
+    if (!queue || game.turn() !== playerColor) return undefined;
+    const keep = target ? [target.before, target.after] : [];
+    const evals = await queue.request([...keep, fen]);
+    const best = evals[evals.length - 1].bestMove;
+    return best ? moveLineUciToSan(fen)(best) : undefined;
   };
 
   return { feedback, hint, busy };

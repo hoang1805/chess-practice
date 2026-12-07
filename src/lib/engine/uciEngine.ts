@@ -359,6 +359,7 @@ export class UciEngine {
     fen,
     depth = 16,
     multiPv = this.multiPv,
+    movetime,
     setPartialEval,
   }: EvaluatePositionWithUpdateParams): Promise<PositionEval> {
     this.throwErrorIfNotReady();
@@ -383,7 +384,10 @@ export class UciEngine {
     logMessageIfLocalhost(`Evaluating position: ${fen}`);
 
     const results = await this.sendCommands(
-      [`position fen ${fen}`, `go depth ${depth}`],
+      [
+        `position fen ${fen}`,
+        `go depth ${depth}${movetime ? ` movetime ${movetime}` : ""}`,
+      ],
       "bestmove",
       onNewMessage
     );
