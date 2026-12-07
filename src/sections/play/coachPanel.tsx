@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   CircularProgress,
   Paper,
@@ -7,10 +8,11 @@ import {
 } from "@mui/material";
 import { useAtomValue } from "jotai";
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CLASSIFICATION_COLORS } from "@/constants";
 import { useCoach } from "@/hooks/useCoach";
 import { asset } from "@/lib/asset";
+import { openingStatus } from "@/lib/explain/openingStatus";
 import {
   gameAtom,
   isGameInProgressAtom,
@@ -25,13 +27,31 @@ export default function CoachPanel() {
   const mode = useAtomValue(modeAtom);
   const inProgress = useAtomValue(isGameInProgressAtom);
   const enabled = mode === "practice" && inProgress;
-  const { feedback, hint, busy } = useCoach(game, playerColor, enabled);
+  const { feedback, hint, plan, busy } = useCoach(game, playerColor, enabled);
   const [hintText, setHintText] = useState<{
     fen: string;
     san?: string;
   } | null>(null);
 
+  const [planText, setPlanText] = useState<{
+    fen: string;
+    lines?: string[];
+  } | null>(null);
+  const sans = game.history().join(" ");
+  const opening = useMemo(
+    () => openingStatus(sans ? sans.split(" ") : [], playerColor),
+    [sans, playerColor]
+  );
+
   if (!enabled) return null;
+
+  const showPlan = async () => {
+    const fen = game.fen();
+    setPlanText({ fen });
+    const lines = await plan();
+    setPlanText((p) => (p?.fen === fen ? { fen, lines } : p));
+  };
+  const planShown = planText?.fen === game.fen() ? planText : null;
 
   const showHint = async () => {
     const fen = game.fen();
@@ -40,6 +60,16 @@ export default function CoachPanel() {
 
   return (
     <Stack gap={1.5} width="100%">
+      {opening.name && (
+        <Typography variant="caption" color="text.secondary">
+          Khai cuộc: {opening.name}
+        </Typography>
+      )}
+      {opening.offCourse && (
+        <Alert severity="info" sx={{ py: 0 }}>
+          {opening.offCourse}
+        </Alert>
+      )}
       <Paper
         variant="outlined"
         sx={{ p: 1.5, minHeight: 72, bgcolor: "background.default" }}
@@ -90,18 +120,49 @@ export default function CoachPanel() {
           </Stack>
         )}
       </Paper>
-      <Button
-        variant="contained"
-        color="secondary"
-        onClick={showHint}
-        disabled={game.turn() !== playerColor}
-      >
-        {hintText?.fen === game.fen()
-          ? hintText.san
-            ? `Gợi ý: ${hintText.san}`
-            : "Chưa có gợi ý"
-          : "Gợi ý"}
-      </Button>
+      <Stack direction="row" gap={1}>
+        <Button
+          variant="contained"
+          color="secondary"
+          onClick={showHint}
+          disabled={game.turn() !== playerColor}
+          sx={{ flex: 1 }}
+        >
+          {hintText?.fen === game.fen()
+            ? hintText.san
+              ? `Gợi ý: ${hintText.san}`
+              : "Chưa có gợi ý"
+            : "Gợi ý"}
+        </Button>
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={showPlan}
+          disabled={game.turn() !== playerColor || !!planShown}
+          sx={{ flex: 1 }}
+        >
+          Nên làm gì?
+        </Button>
+      </Stack>
+      {planShown && (
+        <Paper variant="outlined" sx={{ p: 1.5 }} aria-live="polite">
+          {planShown.lines ? (
+            <Stack gap={0.75}>
+              {planShown.lines.map((l) => (
+                <Typography
+                  key={l}
+                  variant="body2"
+                  fontWeight={l.startsWith("Kế hoạch") ? 700 : undefined}
+                >
+                  {l}
+                </Typography>
+              ))}
+            </Stack>
+          ) : (
+            <CircularProgress size={20} aria-label="Đang tìm kế hoạch" />
+          )}
+        </Paper>
+      )}
     </Stack>
   );
 }
