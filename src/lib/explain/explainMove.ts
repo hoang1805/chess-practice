@@ -13,7 +13,14 @@ export type ExplainInput = {
   opening?: string;
 };
 
-const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export const VALUE: Record<string, number> = {
+  p: 1,
+  n: 3,
+  b: 3,
+  r: 5,
+  q: 9,
+  k: 0,
+};
 const BAD = [
   MoveClassification.Inaccuracy,
   MoveClassification.Mistake,
@@ -47,7 +54,7 @@ const materialFor = (g: Chess, color: Color): number =>
       0
     );
 
-const hangingPiece = (
+export const hangingPiece = (
   g: Chess,
   color: Color
 ): { type: string; square: Square } | null => {
@@ -204,20 +211,30 @@ const describeMove = (
   )
     out.push("Tốt tranh giành trung tâm.");
 
-  // A new attack by the moved piece on an undefended or more valuable enemy piece.
+  const target = attackedBy(g, mover, m.to, m.piece);
+  if (target) out.push(`Tấn công ${PIECE_VI[target.type]} ở ${target.square}.`);
+  return out;
+};
+
+// The most valuable enemy piece newly attacked by the piece on `from` that is undefended or worth more.
+export const attackedBy = (
+  g: Chess,
+  mover: Color,
+  from: string,
+  piece: string
+): { type: string; square: Square } | null => {
   const opp: Color = mover === "w" ? "b" : "w";
   let target: { type: string; square: Square } | null = null;
   for (const sq of g.board().flat()) {
     if (!sq || sq.color !== opp || sq.type === "k") continue;
-    if (!g.attackers(sq.square, mover).includes(m.to as Square)) continue;
+    if (!g.attackers(sq.square, mover).includes(from as Square)) continue;
     const defended = g.attackers(sq.square, opp).length > 0;
     if (
-      (defended && VALUE[sq.type] <= VALUE[m.piece]) ||
+      (defended && VALUE[sq.type] <= VALUE[piece]) ||
       (target && VALUE[target.type] >= VALUE[sq.type])
     )
       continue;
     target = { type: sq.type, square: sq.square };
   }
-  if (target) out.push(`Tấn công ${PIECE_VI[target.type]} ở ${target.square}.`);
-  return out;
+  return target;
 };
