@@ -7,6 +7,11 @@ import {
 import { useAtomValue } from "jotai";
 import { boardAtom, gameAtom, gameEvalAtom } from "../../states";
 import PlayersMetric from "./playersMetric";
+import { formatRating } from "@/lib/rating";
+
+// "—": too few moves were played while the game was still undecided to judge.
+const estimateLabel = (elo?: number) =>
+  elo === undefined ? "—" : formatRating(elo);
 import MoveInfo from "./moveInfo";
 import Opening from "./opening";
 import EngineLines from "./engineLines";
@@ -54,9 +59,9 @@ export default function AnalysisTab(props: GridProps) {
 
         {gameEval?.estimatedElo && (
           <PlayersMetric
-            title="Elo ước lượng ván này"
-            whiteValue={Math.round(gameEval.estimatedElo.white)}
-            blackValue={Math.round(gameEval.estimatedElo.black)}
+            title="Elo ước lượng ván này (tham khảo)"
+            whiteValue={estimateLabel(gameEval.estimatedElo.white)}
+            blackValue={estimateLabel(gameEval.estimatedElo.black)}
           />
         )}
 

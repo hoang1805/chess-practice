@@ -22,8 +22,9 @@ export interface Accuracy {
 }
 
 export interface EstimatedElo {
-  white: number;
-  black: number;
+  /** Undefined when too few moves were played while the game was undecided. */
+  white?: number;
+  black?: number;
 }
 
 export interface EngineSettings {

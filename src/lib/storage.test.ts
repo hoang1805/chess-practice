@@ -72,3 +72,10 @@ test("a reviewed rated game stores its per-game estimate once", () => {
   applyEstimate(7, { white: 1000, black: 900 }); // pending cleared: no overwrite
   expect(loadProfile().history[0].estimatedElo).toBe(1500);
 });
+
+test("an unknown per-game estimate is not stored", () => {
+  saveProfile(recordRatedResult(loadProfile(), BOTS[1], 1));
+  setPendingEstimate({ gameId: 9, historyIndex: 0, color: "w" });
+  applyEstimate(9, { black: 1500 });
+  expect(loadProfile().history[0].estimatedElo).toBeUndefined();
+});

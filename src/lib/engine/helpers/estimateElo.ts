@@ -12,16 +12,16 @@ export const computeEstimatedElo = (
 
   const { whiteCpl, blackCpl } = getPlayersAverageCpl(positions);
 
-  const whiteEstimatedElo = getEloFromRatingAndCpl(
-    whiteCpl,
-    whiteElo ?? blackElo
-  );
-  const blackEstimatedElo = getEloFromRatingAndCpl(
-    blackCpl,
-    blackElo ?? whiteElo
-  );
-
-  return { white: whiteEstimatedElo, black: blackEstimatedElo };
+  return {
+    white:
+      whiteCpl === undefined
+        ? undefined
+        : getEloFromRatingAndCpl(whiteCpl, whiteElo ?? blackElo),
+    black:
+      blackCpl === undefined
+        ? undefined
+        : getEloFromRatingAndCpl(blackCpl, blackElo ?? whiteElo),
+  };
 };
 
 const getPositionCp = (position: PositionEval): number => {
@@ -38,31 +38,32 @@ const getPositionCp = (position: PositionEval): number => {
   throw new Error("No cp or mate in line");
 };
 
+// Only moves played while the game was still undecided say something about skill: once one side
+// is clearly winning (e.g. a weak bot hung its queen), scores sit at the ±1000 cap and errors vanish.
+const DECIDED_CP = 300;
+const MIN_COUNTED_MOVES = 10;
+
 const getPlayersAverageCpl = (
   positions: PositionEval[]
-): { whiteCpl: number; blackCpl: number } => {
+): { whiteCpl?: number; blackCpl?: number } => {
   let previousCp = getPositionCp(positions[0]);
+  const loss = { w: 0, b: 0 };
+  const count = { w: 0, b: 0 };
 
-  const { whiteCpl, blackCpl } = positions.slice(1).reduce(
-    (acc, position, index) => {
-      const cp = getPositionCp(position);
+  positions.slice(1).forEach((position, index) => {
+    const cp = getPositionCp(position);
+    if (Math.abs(previousCp) < DECIDED_CP) {
+      const side = index % 2 === 0 ? "w" : "b";
+      const drop = side === "w" ? previousCp - cp : cp - previousCp;
+      loss[side] += Math.min(Math.max(drop, 0), 1000);
+      count[side]++;
+    }
+    previousCp = cp;
+  });
 
-      if (index % 2 === 0) {
-        acc.whiteCpl += cp > previousCp ? 0 : Math.min(previousCp - cp, 1000);
-      } else {
-        acc.blackCpl += cp < previousCp ? 0 : Math.min(cp - previousCp, 1000);
-      }
-
-      previousCp = cp;
-      return acc;
-    },
-    { whiteCpl: 0, blackCpl: 0 }
-  );
-
-  return {
-    whiteCpl: whiteCpl / Math.ceil((positions.length - 1) / 2),
-    blackCpl: blackCpl / Math.floor((positions.length - 1) / 2),
-  };
+  const avg = (side: "w" | "b") =>
+    count[side] >= MIN_COUNTED_MOVES ? loss[side] / count[side] : undefined;
+  return { whiteCpl: avg("w"), blackCpl: avg("b") };
 };
 
 // Source: https://lichess.org/forum/general-chess-discussion/how-to-estimate-your-elo-for-a-game-using-acpl-and-what-it-realistically-means

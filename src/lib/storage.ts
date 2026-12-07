@@ -83,16 +83,15 @@ export const setPendingEstimate = (p: PendingEstimate) =>
 
 export const applyEstimate = (
   gameId: number,
-  estimate: { white: number; black: number }
+  estimate: { white?: number; black?: number }
 ) => {
   const pending = read<PendingEstimate>(PENDING_KEY);
   if (!pending || pending.gameId !== gameId) return;
   const profile = loadProfile();
   const entry = profile.history[pending.historyIndex];
-  if (entry) {
-    entry.estimatedElo = Math.round(
-      pending.color === "w" ? estimate.white : estimate.black
-    );
+  const value = pending.color === "w" ? estimate.white : estimate.black;
+  if (entry && value !== undefined) {
+    entry.estimatedElo = Math.round(value);
     saveProfile(profile);
   }
   localStorage.removeItem(PENDING_KEY);
