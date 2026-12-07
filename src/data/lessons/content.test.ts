@@ -87,3 +87,21 @@ describe("text-only diagram claims are confirmed by the engine", () => {
     }
   });
 });
+
+describe("notation lesson", () => {
+  const lesson = LESSONS.find((l) => l.id === "ky-hieu");
+  test("exists in the rules course, right after the board lesson", () => {
+    const rules = LESSONS.filter((l) => l.course === "rules").map((l) => l.id);
+    expect(rules.indexOf("ky-hieu")).toBe(rules.indexOf("ban-co") + 1);
+  });
+  test("each exercise's prompt shows exactly the notation of its answer", () => {
+    const exercises = lesson!.sections.flatMap((s) =>
+      s.exercise ? [s.exercise] : []
+    );
+    expect(exercises.length).toBeGreaterThanOrEqual(8);
+    for (const ex of exercises) {
+      const san = applyUciMove(new Chess(ex.fen), ex.solution[0]).san;
+      expect(ex.prompt, ex.fen).toContain(san);
+    }
+  });
+});
