@@ -56,7 +56,7 @@ export default function ExerciseBoard({
   };
 
   return (
-    <Stack gap={1} alignItems="center">
+    <Stack gap={1} alignItems="center" width="100%">
       <Typography fontWeight={700}>{exercise.prompt}</Typography>
       <MiniBoard fen={fen} orientation={orientation} onMove={onMove} />
       {status === "wrong" && (

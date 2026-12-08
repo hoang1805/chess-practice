@@ -22,6 +22,7 @@ import { useEngine } from "@/hooks/useEngine";
 import { useMaia } from "@/hooks/useMaia";
 import { uciMoveParams } from "@/lib/chess";
 import Board from "@/components/board";
+import { Color } from "@/types/enums";
 import { useGameData } from "@/hooks/useGameData";
 import { usePlayersData } from "@/hooks/usePlayersData";
 import { sleep } from "@/lib/helpers";
@@ -107,9 +108,10 @@ export default function BoardContainer() {
     const width = screenSize.width;
     const height = screenSize.height;
 
-    // 900 is the md layout breakpoint
+    // 900 is the md layout breakpoint. Phones in portrait get a full-width board
+    // (chess.com style) and the page scrolls; in landscape the height limits it.
     if (window?.innerWidth < 900) {
-      return Math.min(width - 8, height - 260);
+      return height > width ? width - 8 : Math.min(width - 8, height);
     }
 
     return Math.min(width - 300, height * 0.83);
@@ -137,14 +139,20 @@ export default function BoardContainer() {
     [hintArrow, gameFen, viewing]
   );
 
+  // Before a game starts the headers are empty: name the sides from the player's view.
+  const name = (p: typeof white, isPlayer: boolean) =>
+    p.name === "White" || p.name === "Black"
+      ? { ...p, name: isPlayer ? "Bạn" : "Đối thủ" }
+      : p;
+
   return (
     <Board
       id="PlayBoard"
       canPlay={isGameInProgress && !viewing ? playerColor : false}
       gameAtom={shownAtom}
       boardSize={boardSize}
-      whitePlayer={white}
-      blackPlayer={black}
+      whitePlayer={name(white, playerColor === Color.White)}
+      blackPlayer={name(black, playerColor === Color.Black)}
       boardOrientation={playerColor}
       currentPositionAtom={gameDataAtom}
       liveClock={mode === "rated" && clock ? clock : undefined}

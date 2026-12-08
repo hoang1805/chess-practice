@@ -1,4 +1,5 @@
 import { Icon } from "@iconify/react";
+import { OPENING_COURSES } from "@/data/openingCourse";
 import {
   Button,
   Card,
@@ -27,7 +28,7 @@ const SECTIONS = [
     href: "/openings",
     icon: "mdi:book-open-variant",
     title: "Khai cuộc",
-    text: "Luyện 8 khai cuộc phổ biến",
+    text: `Luyện ${OPENING_COURSES.length} khai cuộc phổ biến`,
   },
   {
     href: "/rating",
@@ -93,9 +94,11 @@ export default function Home() {
         <Button
           component={NextLink}
           href={`/learn/${nextLesson.id}`}
-          variant="contained"
-          color="secondary"
+          variant="outlined"
+          color="primary"
           fullWidth
+          endIcon={<Icon icon="mdi:arrow-right" aria-hidden />}
+          sx={{ justifyContent: "space-between", textAlign: "left", py: 1.25 }}
         >
           Bài học tiếp theo: {nextLesson.title}
         </Button>

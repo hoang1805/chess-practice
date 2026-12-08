@@ -23,7 +23,15 @@ export default function Layout({ children }: PropsWithChildren) {
       <Box
         component="main"
         sx={{
-          px: { xs: 0, sm: 2 },
+          // Landscape phones: keep content out of the notch.
+          pl: {
+            xs: "env(safe-area-inset-left)",
+            sm: "max(16px, env(safe-area-inset-left))",
+          },
+          pr: {
+            xs: "env(safe-area-inset-right)",
+            sm: "max(16px, env(safe-area-inset-right))",
+          },
           py: { xs: 1, sm: 2 },
           pb: {
             xs: `calc(${BOTTOM_NAV_HEIGHT + 16}px + env(safe-area-inset-bottom))`,

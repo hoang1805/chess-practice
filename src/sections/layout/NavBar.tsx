@@ -108,25 +108,14 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
           >
             <Icon icon="mdi:cog" />
           </IconButton>
-
-          <IconButton
-            sx={{ ml: "min(0.6rem, 0.8vw)" }}
-            onClick={switchDarkMode}
-            color="inherit"
-            edge="end"
-          >
-            {darkMode ? (
-              <Icon icon="mdi:brightness-7" />
-            ) : (
-              <Icon icon="mdi:brightness-4" />
-            )}
-          </IconButton>
         </Toolbar>
       </AppBar>
       <NavMenu open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       <SettingsDialog
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        darkMode={darkMode}
+        switchDarkMode={switchDarkMode}
       />
     </Box>
   );

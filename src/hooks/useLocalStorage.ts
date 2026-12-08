@@ -12,7 +12,8 @@ export function useLocalStorage<T = string | number | boolean>(
     const item = window.localStorage.getItem(key);
     if (item) {
       const value = parseJSON<T>(item);
-      if (value) {
+      // A stored false / 0 / "" is a real value (e.g. light mode), not "missing".
+      if (value !== undefined && value !== null) {
         setStoredValue(value);
         return;
       }

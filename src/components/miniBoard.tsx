@@ -90,6 +90,7 @@ export default function MiniBoard({
         autoPromoteToQueen
         onPieceDrop={(a, b) => tryMove(a, b)}
         onSquareClick={onSquareClick}
+        customNotationStyle={{ fontSize: "10px", fontWeight: 700 }}
         customDarkSquareStyle={{ backgroundColor: BOARD_DARK }}
         customLightSquareStyle={{ backgroundColor: BOARD_LIGHT }}
         customBoardStyle={{ borderRadius: "4px" }}
