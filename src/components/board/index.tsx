@@ -1,4 +1,5 @@
-import { Box, Grid2 as Grid } from "@mui/material";
+import { Box, Button, Grid2 as Grid, Stack } from "@mui/material";
+import { Icon } from "@iconify/react";
 import { Chessboard } from "react-chessboard";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -19,7 +20,10 @@ import EvaluationBar from "./evaluationBar";
 import { CLASSIFICATION_COLORS } from "@/constants";
 import { Player } from "@/types/game";
 import PlayerHeader from "./playerHeader";
-import { boardHueAtom, pieceSetAtom } from "./states";
+import { boardHueAtom, drawArrowsAtom, pieceSetAtom } from "./states";
+import { Drawing, EMPTY_DRAWING, drawTap } from "@/lib/drawing";
+
+const DRAWN_ARROW = "#f39c12";
 import { BOARD_DARK, BOARD_LIGHT } from "@/sections/layout/theme";
 import { ClockState } from "@/lib/clock";
 import { castlingTarget } from "@/lib/chess";
@@ -39,6 +43,11 @@ export interface Props {
   showPlayerMoveIconAtom?: PrimitiveAtom<boolean>;
   showEvaluationBar?: boolean;
   liveClock?: ClockState;
+  // /play only: hold each move until the player confirms it.
+  confirmMoves?: boolean;
+  // /play only: pencil mode, taps draw arrows.
+  drawing?: boolean;
+  extraArrows?: Arrow[];
 }
 
 export default function Board({
@@ -54,6 +63,9 @@ export default function Board({
   showPlayerMoveIconAtom,
   showEvaluationBar = false,
   liveClock,
+  confirmMoves = false,
+  drawing = false,
+  extraArrows,
 }: Props) {
   const boardRef = useRef<HTMLDivElement>(null);
   const game = useAtomValue(gameAtom);
@@ -68,27 +80,60 @@ export default function Board({
   const [moveClickTo, setMoveClickTo] = useState<Square | null>(null);
   const pieceSet = useAtomValue(pieceSetAtom);
   const boardHue = useAtomValue(boardHueAtom);
+  const drawArrows = useAtomValue(drawArrowsAtom);
+  const [pending, setPending] = useState<{
+    params: { from: string; to: string; promotion?: string };
+    san: string;
+    fen: string;
+  } | null>(null);
+  const [drawn, setDrawn] = useState<Drawing>(EMPTY_DRAWING);
 
   const gameFen = game.fen();
 
   useEffect(() => {
     setClickedSquares([]);
+    setPending(null);
+    setDrawn(EMPTY_DRAWING);
   }, [gameFen, setClickedSquares]);
+
+  useEffect(() => {
+    if (!canPlay) setPending(null);
+  }, [canPlay]);
+
+  useEffect(() => {
+    setDrawn((d) => ({ arrows: d.arrows, marks: d.marks }));
+  }, [drawing]);
+
+  // With confirmation on, a legal move is only previewed until ✓; the real game is untouched.
+  const submitMove = useCallback(
+    (params: { from: string; to: string; promotion?: string }) => {
+      if (!confirmMoves) return playMove(params);
+      const preview = new Chess(game.fen());
+      try {
+        const m = preview.move(params);
+        setPending({ params, san: m.san, fen: preview.fen() });
+        return m;
+      } catch {
+        return null;
+      }
+    },
+    [confirmMoves, playMove, game]
+  );
 
   const isPiecePlayable = useCallback(
     ({ piece }: { piece: string }): boolean => {
-      if (game.isGameOver() || !canPlay) return false;
+      if (game.isGameOver() || !canPlay || pending || drawing) return false;
       if (canPlay === true || canPlay === piece[0]) return true;
       return false;
     },
-    [canPlay, game]
+    [canPlay, game, pending, drawing]
   );
 
   const onPieceDrop = useCallback(
     (source: Square, target: Square, piece: string): boolean => {
       if (!isPiecePlayable({ piece })) return false;
 
-      const result = playMove({
+      const result = submitMove({
         from: source,
         to: castlingTarget(game.fen(), source, target),
         promotion: piece[1]?.toLowerCase() ?? "q",
@@ -96,7 +141,7 @@ export default function Board({
 
       return !!result;
     },
-    [isPiecePlayable, playMove, game]
+    [isPiecePlayable, submitMove, game]
   );
 
   const resetMoveClick = useCallback(
@@ -116,6 +161,12 @@ export default function Board({
 
   const handleSquareLeftClick = useCallback(
     (square: Square, piece?: string) => {
+      if (drawing) {
+        const next = drawTap(drawn, square);
+        setDrawn(next);
+        setClickedSquares(next.marks);
+        return;
+      }
       setClickedSquares([]);
 
       if (!moveClickFrom) {
@@ -144,7 +195,7 @@ export default function Board({
         return;
       }
 
-      const result = playMove({
+      const result = submitMove({
         from: moveClickFrom,
         to,
       });
@@ -155,9 +206,11 @@ export default function Board({
       game,
       isPiecePlayable,
       moveClickFrom,
-      playMove,
+      submitMove,
       resetMoveClick,
       setClickedSquares,
+      drawing,
+      drawn,
     ]
   );
 
@@ -189,7 +242,7 @@ export default function Board({
       const promotionPiece = piece[1]?.toLowerCase() ?? "q";
 
       if (moveClickFrom && moveClickTo) {
-        const result = playMove({
+        const result = submitMove({
           from: moveClickFrom,
           to: moveClickTo,
           promotion: promotionPiece,
@@ -199,7 +252,7 @@ export default function Board({
       }
 
       if (from && to) {
-        const result = playMove({
+        const result = submitMove({
           from,
           to,
           promotion: promotionPiece,
@@ -211,10 +264,10 @@ export default function Board({
       resetMoveClick(moveClickFrom);
       return false;
     },
-    [moveClickFrom, moveClickTo, playMove, resetMoveClick]
+    [moveClickFrom, moveClickTo, submitMove, resetMoveClick]
   );
 
-  const customArrows: Arrow[] = useMemo(() => {
+  const bestMoveArrows: Arrow[] = useMemo(() => {
     const bestMove = position?.lastEval?.bestMove;
     const moveClassification = position?.eval?.moveClassification;
 
@@ -239,6 +292,15 @@ export default function Board({
 
     return [];
   }, [position, showBestMoveArrow, boardHue]);
+
+  const customArrows: Arrow[] = useMemo(
+    () => [
+      ...bestMoveArrows,
+      ...(extraArrows ?? []),
+      ...drawn.arrows.map(([a, b]) => [a, b, DRAWN_ARROW] as Arrow),
+    ],
+    [bestMoveArrows, extraArrows, drawn]
+  );
 
   const SquareRenderer: CustomSquareRenderer = useMemo(() => {
     return getSquareRenderer({
@@ -330,7 +392,17 @@ export default function Board({
         >
           <Chessboard
             id={`${boardId}-${canPlay}`}
-            position={gameFen}
+            position={pending?.fen ?? gameFen}
+            areArrowsAllowed={drawArrows}
+            customSquareStyles={
+              drawn.from
+                ? {
+                    [drawn.from]: {
+                      boxShadow: `inset 0 0 0 4px ${DRAWN_ARROW}`,
+                    },
+                  }
+                : undefined
+            }
             onPieceDrop={onPieceDrop}
             boardOrientation={
               boardOrientation === Color.White ? "white" : "black"
@@ -351,6 +423,43 @@ export default function Board({
             customDarkSquareStyle={{ backgroundColor: BOARD_DARK }}
             customLightSquareStyle={{ backgroundColor: BOARD_LIGHT }}
           />
+          {pending && (
+            <Stack
+              direction="row"
+              gap={1}
+              justifyContent="center"
+              sx={{ width: "100%", pt: 1 }}
+            >
+              <Button
+                variant="contained"
+                color="inherit"
+                onClick={() => setPending(null)}
+                startIcon={<Icon icon="mdi:close" />}
+                sx={{
+                  minHeight: 48,
+                  flex: 1,
+                  maxWidth: 160,
+                  bgcolor: "grey.800",
+                  color: "common.white",
+                }}
+              >
+                Hủy
+              </Button>
+              <Button
+                variant="contained"
+                color="success"
+                onClick={() => {
+                  const p = pending;
+                  setPending(null);
+                  playMove(p.params);
+                }}
+                startIcon={<Icon icon="mdi:check" />}
+                sx={{ minHeight: 48, flex: 1, maxWidth: 160 }}
+              >
+                Đi {pending.san}
+              </Button>
+            </Stack>
+          )}
         </Grid>
 
         <PlayerHeader

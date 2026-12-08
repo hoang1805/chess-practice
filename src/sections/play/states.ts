@@ -2,7 +2,7 @@ import { BOTS } from "@/data/bots";
 import { ClockState, Side, TimeControl } from "@/lib/clock";
 import { Color } from "@/types/enums";
 import { CurrentPosition } from "@/types/eval";
-import { Chess } from "chess.js";
+import { Chess, Square } from "chess.js";
 import { atom } from "jotai";
 
 export type PlayMode = "rated" | "practice";
@@ -25,3 +25,12 @@ export const ratingChangeAtom = atom<{ before: number; after: number } | null>(
 // Browsing earlier moves of the current game: null = live position.
 export const viewPlyAtom = atom<number | null>(null);
 export const viewGameAtom = atom(new Chess());
+
+// Pencil mode: taps on the board draw arrows instead of moving pieces.
+export const drawingAtom = atom(false);
+// The practice hint, drawn as an arrow while its position is on the board.
+export const hintArrowAtom = atom<{
+  fen: string;
+  from: Square;
+  to: Square;
+} | null>(null);

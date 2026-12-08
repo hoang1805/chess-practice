@@ -11,7 +11,10 @@ import {
   endReasonAtom,
   viewPlyAtom,
   viewGameAtom,
+  drawingAtom,
+  hintArrowAtom,
 } from "./states";
+import { confirmMoveAtom, drawArrowsAtom } from "@/components/board/states";
 import { useChessActions } from "@/hooks/useChessActions";
 import { useEffect, useMemo } from "react";
 import { useScreenSize } from "@/hooks/useScreenSize";
@@ -26,6 +29,7 @@ import { DEFAULT_ENGINE } from "@/constants";
 import { BOTS } from "@/data/bots";
 import { getBotMove } from "@/lib/bot";
 import { syncClockToTurn } from "@/lib/clock";
+import { Arrow } from "react-chessboard/dist/chessboard/types";
 
 const humanDelayMs = () => 500 + Math.random() * 1500;
 
@@ -120,6 +124,19 @@ export default function BoardContainer() {
 
   useGameData(shownAtom, gameDataAtom);
 
+  const confirmMoves = useAtomValue(confirmMoveAtom);
+  const pencil = useAtomValue(drawingAtom);
+  const drawArrows = useAtomValue(drawArrowsAtom);
+  const drawing = pencil && drawArrows;
+  const hintArrow = useAtomValue(hintArrowAtom);
+  const extraArrows = useMemo(
+    () =>
+      hintArrow && hintArrow.fen === gameFen && !viewing
+        ? [[hintArrow.from, hintArrow.to, "#81b64c"] as Arrow]
+        : undefined,
+    [hintArrow, gameFen, viewing]
+  );
+
   return (
     <Board
       id="PlayBoard"
@@ -131,6 +148,9 @@ export default function BoardContainer() {
       boardOrientation={playerColor}
       currentPositionAtom={gameDataAtom}
       liveClock={mode === "rated" && clock ? clock : undefined}
+      confirmMoves={confirmMoves}
+      drawing={drawing}
+      extraArrows={extraArrows}
     />
   );
 }

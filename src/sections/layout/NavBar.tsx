@@ -6,28 +6,16 @@ import IconButton from "@mui/material/IconButton";
 import { useEffect, useState } from "react";
 import NavMenu from "./NavMenu";
 import { Icon } from "@iconify/react";
+import SettingsDialog from "./settingsDialog";
 import { useRouter } from "next/router";
 import NavLink from "@/components/NavLink";
 import Image from "next/image";
-import { styled } from "@mui/material/styles";
 import { asset } from "@/lib/asset";
 
 interface Props {
   darkMode: boolean;
   switchDarkMode: () => void;
 }
-
-// Styled component to make the link look like a button
-const StyledIconButtonLink = styled("a")({
-  color: "inherit",
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  textDecoration: "none", // Remove underline from link
-  "&:hover": {
-    cursor: "pointer", // Change cursor on hover
-  },
-});
 
 // A home-screen app has no browser reload button: fetch the newest version first (if any), then reload.
 const reloadApp = async () => {
@@ -46,6 +34,7 @@ const reloadApp = async () => {
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [reloading, setReloading] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -112,16 +101,13 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
             <Icon icon="mdi:refresh" />
           </IconButton>
 
-          <StyledIconButtonLink
-            href="https://github.com/hoang1805/chess-practice"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{ ml: "min(0.6rem, 0.8vw)" }}
+          <IconButton
+            color="inherit"
+            aria-label="Cài đặt"
+            onClick={() => setSettingsOpen(true)}
           >
-            <IconButton color="inherit" component="span">
-              <Icon icon="mdi:github" />
-            </IconButton>
-          </StyledIconButtonLink>
+            <Icon icon="mdi:cog" />
+          </IconButton>
 
           <IconButton
             sx={{ ml: "min(0.6rem, 0.8vw)" }}
@@ -138,6 +124,10 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
         </Toolbar>
       </AppBar>
       <NavMenu open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
     </Box>
   );
 }
