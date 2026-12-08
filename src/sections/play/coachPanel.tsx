@@ -6,7 +6,8 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
+import { Chess } from "chess.js";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { CLASSIFICATION_COLORS } from "@/constants";
@@ -15,6 +16,7 @@ import { asset } from "@/lib/asset";
 import { openingStatus } from "@/lib/explain/openingStatus";
 import {
   gameAtom,
+  hintArrowAtom,
   isGameInProgressAtom,
   modeAtom,
   playerColorAtom,
@@ -27,6 +29,7 @@ export default function CoachPanel() {
   const mode = useAtomValue(modeAtom);
   const inProgress = useAtomValue(isGameInProgressAtom);
   const enabled = mode === "practice" && inProgress;
+  const setHintArrow = useSetAtom(hintArrowAtom);
   const { feedback, hint, plan, busy } = useCoach(game, playerColor, enabled);
   const [hintText, setHintText] = useState<{
     fen: string;
@@ -55,7 +58,11 @@ export default function CoachPanel() {
 
   const showHint = async () => {
     const fen = game.fen();
-    setHintText({ fen, san: await hint() });
+    const san = await hint();
+    setHintText({ fen, san });
+    if (!san) return;
+    const m = new Chess(fen).move(san);
+    setHintArrow({ fen, from: m.from, to: m.to });
   };
 
   return (
