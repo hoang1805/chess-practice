@@ -27,7 +27,9 @@ export default function Learn() {
   return (
     <Stack alignItems="center" padding={2} gap={3}>
       <PageTitle title="Học cờ vua" />
-      <Typography variant="h4">Học cờ vua</Typography>
+      <Typography variant="h4" width="100%" maxWidth={560}>
+        Học cờ vua
+      </Typography>
       {COURSES.map((c) => (
         <Stack key={c.id} width="100%" maxWidth={560}>
           <Stack

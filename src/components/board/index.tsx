@@ -420,6 +420,7 @@ export default function Board({
             promotionToSquare={moveClickTo}
             animationDuration={200}
             customPieces={customPieces}
+            customNotationStyle={{ fontSize: "10px", fontWeight: 700 }}
             customDarkSquareStyle={{ backgroundColor: BOARD_DARK }}
             customLightSquareStyle={{ backgroundColor: BOARD_LIGHT }}
           />

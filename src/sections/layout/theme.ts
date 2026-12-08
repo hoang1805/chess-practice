@@ -25,7 +25,12 @@ export const makeTheme = (dark: boolean) =>
           error: { main: red[600] },
         },
     shape: { borderRadius: 8 },
-    typography: { button: { textTransform: "none", fontWeight: 700 } },
+    typography: {
+      button: { textTransform: "none", fontWeight: 700 },
+      // Compact page titles: long names must fit on a 320px phone.
+      h4: { fontSize: "1.6rem", fontWeight: 700 },
+      h5: { fontSize: "1.3rem", fontWeight: 700 },
+    },
     components: {
       MuiButton: {
         defaultProps: { disableElevation: true },
@@ -44,7 +49,25 @@ export const makeTheme = (dark: boolean) =>
       MuiListItemButton: { styleOverrides: { root: { minHeight: 48 } } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
       MuiBottomNavigationAction: {
-        styleOverrides: { root: { minWidth: 0, paddingInline: 4 } },
+        styleOverrides: {
+          root: { minWidth: 0, paddingInline: 2 },
+          // One line even on a 320px phone ("Trang chủ", "Khai cuộc").
+          label: {
+            fontSize: "0.7rem",
+            whiteSpace: "nowrap",
+            "&.Mui-selected": { fontSize: "0.75rem" },
+          },
+        },
+      },
+      // 48px tap area for icon buttons (44pt iOS, 48dp Android).
+      MuiIconButton: { styleOverrides: { root: { padding: 12 } } },
+      // A neutral track, so 0% progress does not look full.
+      MuiLinearProgress: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            backgroundColor: theme.palette.action.selected,
+          }),
+        },
       },
     },
   });
