@@ -24,6 +24,7 @@ export const VALUE: Record<string, number> = {
 const BAD = [
   MoveClassification.Inaccuracy,
   MoveClassification.Mistake,
+  MoveClassification.Miss,
   MoveClassification.Blunder,
 ];
 const GOOD = [MoveClassification.Best, MoveClassification.Excellent];
