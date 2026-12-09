@@ -1,12 +1,16 @@
 import { Button } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import GameSettingsDialog from "./gameSettingsDialog";
-import { gameAtom } from "../states";
-import { useAtomValue } from "jotai";
+import { gameAtom, pendingStartAtom } from "../states";
+import { useAtom, useAtomValue } from "jotai";
 
 export default function GameSettingsButton() {
   const [openDialog, setOpenDialog] = useState(false);
   const game = useAtomValue(gameAtom);
+  const [pending, setPending] = useAtom(pendingStartAtom);
+  useEffect(() => {
+    if (pending) setOpenDialog(true);
+  }, [pending]);
 
   return (
     <>
@@ -21,7 +25,11 @@ export default function GameSettingsButton() {
 
       <GameSettingsDialog
         open={openDialog}
-        onClose={() => setOpenDialog(false)}
+        onClose={() => {
+          setOpenDialog(false);
+          setPending(null);
+        }}
+        preset={pending}
       />
     </>
   );

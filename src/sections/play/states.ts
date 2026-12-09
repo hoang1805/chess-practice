@@ -26,6 +26,11 @@ export const ratingChangeAtom = atom<{ before: number; after: number } | null>(
 export const viewPlyAtom = atom<number | null>(null);
 export const viewGameAtom = atom(new Chess());
 
+// "Đánh tiếp với bot" from an opening course: the practice dialog opens with this position.
+export const pendingStartAtom = atom<{ pgn: string; color: "w" | "b" } | null>(
+  null
+);
+
 // Pencil mode: taps on the board draw arrows instead of moving pieces.
 export const drawingAtom = atom(false);
 // The practice hint, drawn as an arrow while its position is on the board.
