@@ -1,16 +1,18 @@
 import { MoveClassification } from "@/types/enums";
 
 export const CLASSIFICATION_VI: Record<MoveClassification, string> = {
-  [MoveClassification.Splendid]: "Xuất sắc",
-  [MoveClassification.Perfect]: "Nước duy nhất",
+  // chess.com wording: Brilliant, Great, Best, Excellent, Good, Book, …, Miss, Blunder.
+  [MoveClassification.Splendid]: "Thiên tài",
+  [MoveClassification.Perfect]: "Tuyệt vời",
   [MoveClassification.Best]: "Tốt nhất",
-  [MoveClassification.Excellent]: "Rất tốt",
-  [MoveClassification.Okay]: "Ổn",
+  [MoveClassification.Excellent]: "Xuất sắc",
+  [MoveClassification.Okay]: "Tốt",
   [MoveClassification.Inaccuracy]: "Thiếu chính xác",
   [MoveClassification.Mistake]: "Sai lầm",
+  [MoveClassification.Miss]: "Bỏ lỡ",
   [MoveClassification.Blunder]: "Sai lầm nghiêm trọng",
-  [MoveClassification.Forced]: "Bắt buộc",
-  [MoveClassification.Opening]: "Khai cuộc",
+  [MoveClassification.Forced]: "Tốt nhất",
+  [MoveClassification.Opening]: "Lý thuyết",
 };
 
 export const PIECE_VI: Record<string, string> = {

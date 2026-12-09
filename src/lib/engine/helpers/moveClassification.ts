@@ -31,11 +31,12 @@ export const getMovesClassification = (
 
     const prevPosition = rawPositions[index - 1];
 
+    // Only one legal move: chess.com calls it Best (it has no "Forced").
     if (prevPosition.lines.length === 1) {
       return {
         ...rawPosition,
         opening: currentOpening,
-        moveClassification: MoveClassification.Forced,
+        moveClassification: MoveClassification.Best,
       };
     }
 
@@ -102,11 +103,23 @@ export const getMovesClassification = (
       };
     }
 
-    const moveClassification = getMoveBasicClassification(
+    const basic = getMoveBasicClassification(
       lastPositionWinPercentage,
       positionWinPercentage,
       isWhiteMove
     );
+    const moveClassification =
+      index > 1 &&
+      (basic === MoveClassification.Mistake ||
+        basic === MoveClassification.Blunder) &&
+      isMiss(
+        positionsWinPercentage[index - 2],
+        lastPositionWinPercentage,
+        positionWinPercentage,
+        isWhiteMove
+      )
+        ? MoveClassification.Miss
+        : basic;
 
     return {
       ...rawPosition,
@@ -150,6 +163,12 @@ const isSplendidMove = (
     (isWhiteMove ? 1 : -1);
   if (winPercentageDiff < -2) return false;
 
+  // chess.com: no Brilliant when you were already completely winning without it.
+  const moverWinPercentage = isWhiteMove
+    ? lastPositionWinPercentage
+    : 100 - lastPositionWinPercentage;
+  if (moverWinPercentage >= 95) return false;
+
   const isPieceSacrifice = getIsPieceSacrifice(
     fen,
     playedMove,
@@ -168,6 +187,23 @@ const isSplendidMove = (
   }
 
   return true;
+};
+
+// chess.com Miss: the opponent just dropped ≥ 10 %, and this move hands it back
+// (ends no more than 5 % below where the mover stood before that mistake).
+const isMiss = (
+  beforeOpponentWinPercentage: number,
+  lastPositionWinPercentage: number,
+  positionWinPercentage: number,
+  isWhiteMove: boolean
+): boolean => {
+  const mover = (w: number) => (isWhiteMove ? w : 100 - w);
+  const gift =
+    mover(lastPositionWinPercentage) - mover(beforeOpponentWinPercentage);
+  return (
+    gift >= 10 &&
+    mover(positionWinPercentage) >= mover(beforeOpponentWinPercentage) - 5
+  );
 };
 
 const isLosingOrAlternateCompletelyWinning = (
