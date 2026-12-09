@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import ActionButton from "./actionButton";
 import { gameAtom, playerColorAtom } from "./states";
 import { useAtomValue } from "jotai";
 import { useChessActions } from "@/hooks/useChessActions";
@@ -24,14 +24,5 @@ export default function UndoMoveButton() {
     }
   };
 
-  return (
-    <Button
-      variant="outlined"
-      color="inherit"
-      onClick={handleClick}
-      sx={{ flex: 1, maxWidth: 200 }}
-    >
-      Đi lại
-    </Button>
-  );
+  return <ActionButton icon="mdi:undo" label="Đi lại" onClick={handleClick} />;
 }
