@@ -1,19 +1,20 @@
 import {
-  Alert,
-  Button,
+  ButtonBase,
   CircularProgress,
-  Paper,
+  Collapse,
   Stack,
   Typography,
 } from "@mui/material";
+import { Icon } from "@iconify/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Chess } from "chess.js";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CLASSIFICATION_COLORS } from "@/constants";
 import { useCoach } from "@/hooks/useCoach";
 import { asset } from "@/lib/asset";
 import { openingStatus } from "@/lib/explain/openingStatus";
+import ActionButton from "./actionButton";
 import {
   gameAtom,
   hintArrowAtom,
@@ -22,8 +23,8 @@ import {
   playerColorAtom,
 } from "./states";
 
-// Chess.com "Coach"-style bubble: classification icon + verdict, then the explanation.
-export default function CoachPanel() {
+// One owner for the practice coach, shared by the strip above the board and the action row.
+export const useCoachPanel = () => {
   const game = useAtomValue(gameAtom);
   const playerColor = useAtomValue(playerColorAtom);
   const mode = useAtomValue(modeAtom);
@@ -35,7 +36,6 @@ export default function CoachPanel() {
     fen: string;
     san?: string;
   } | null>(null);
-
   const [planText, setPlanText] = useState<{
     fen: string;
     lines?: string[];
@@ -46,18 +46,18 @@ export default function CoachPanel() {
     [sans, playerColor]
   );
 
-  if (!enabled) return null;
+  const fen = game.fen();
+  const myTurn = game.turn() === playerColor;
+  const planShown = planText?.fen === fen ? planText : null;
+  const hintShown = hintText?.fen === fen ? hintText : null;
 
   const showPlan = async () => {
-    const fen = game.fen();
     setPlanText({ fen });
     const lines = await plan();
     setPlanText((p) => (p?.fen === fen ? { fen, lines } : p));
   };
-  const planShown = planText?.fen === game.fen() ? planText : null;
 
   const showHint = async () => {
-    const fen = game.fen();
     const san = await hint();
     setHintText({ fen, san });
     if (!san) return;
@@ -65,111 +65,137 @@ export default function CoachPanel() {
     setHintArrow({ fen, from: m.from, to: m.to });
   };
 
+  // Badge the player's latest move on the board while it is still the latest one.
+  const lastMine = game
+    .history({ verbose: true })
+    .filter((m) => m.color === playerColor)
+    .at(-1);
+  const badge =
+    feedback?.classification && lastMine?.after === feedback.after
+      ? { square: feedback.to, classification: feedback.classification }
+      : undefined;
+
+  return {
+    enabled,
+    feedback,
+    busy,
+    opening,
+    myTurn,
+    planShown,
+    hintShown,
+    showPlan,
+    showHint,
+    badge,
+  };
+};
+
+export type CoachPanelState = ReturnType<typeof useCoachPanel>;
+
+// Fixed two-line strip above the board, so the board never jumps; tap for the full text.
+export function CoachStrip({ coach }: { coach: CoachPanelState }) {
+  const [open, setOpen] = useState(false);
+  // New verdict or plan: start collapsed so the board stays where the thumb expects it.
+  const topic = coach.planShown ? "plan" : coach.feedback?.after;
+  useEffect(() => setOpen(false), [topic]);
+  if (!coach.enabled) return null;
+  const { feedback, busy, opening, planShown } = coach;
+
+  let icon: React.ReactNode = null;
+  let title = "Huấn luyện viên";
+  let color: string | undefined;
+  let lines: string[] = ["Đi một nước, huấn luyện viên sẽ nhận xét."];
+
+  if (planShown) {
+    icon = <Icon icon="mdi:compass-outline" width={22} aria-hidden />;
+    title = "Nên làm gì?";
+    lines = planShown.lines ?? ["Đang tìm kế hoạch…"];
+    // The concrete plan is the takeaway: show it first when collapsed.
+    const plan = lines.find((l) => l.startsWith("Kế hoạch"));
+    if (plan) lines = [plan, ...lines.filter((l) => l !== plan)];
+  } else if (feedback) {
+    icon = feedback.classification && (
+      <Image
+        src={asset(`/icons/${feedback.classification}.png`)}
+        alt=""
+        width={22}
+        height={22}
+      />
+    );
+    title = `${feedback.san} — ${feedback.label}`;
+    color = feedback.classification
+      ? CLASSIFICATION_COLORS[feedback.classification]
+      : undefined;
+    lines = feedback.sentences;
+  }
+  if (!planShown && opening.offCourse) lines = [opening.offCourse, ...lines];
+  const extra =
+    !planShown && opening.name ? [`Khai cuộc: ${opening.name}`] : [];
+  const canExpand = lines.length > 1 || extra.length > 0;
+
   return (
-    <Stack gap={1.5} width="100%">
-      {opening.name && (
-        <Typography variant="caption" color="text.secondary">
-          Khai cuộc: {opening.name}
+    <ButtonBase
+      onClick={() => canExpand && setOpen(!open)}
+      aria-expanded={canExpand ? open : undefined}
+      aria-live="polite"
+      sx={{
+        width: "100%",
+        display: "block",
+        textAlign: "left",
+        px: 1.5,
+        py: 1,
+        minHeight: 64,
+        bgcolor: "background.paper",
+        borderBottom: 1,
+        borderColor: "divider",
+      }}
+    >
+      <Stack direction="row" gap={1} alignItems="center">
+        {icon}
+        <Typography fontWeight={700} color={color} noWrap flex={1}>
+          {title}
         </Typography>
-      )}
-      {opening.offCourse && (
-        <Alert severity="info" sx={{ py: 0 }}>
-          {opening.offCourse}
-        </Alert>
-      )}
-      <Paper
-        variant="outlined"
-        sx={{ p: 1.5, minHeight: 72, bgcolor: "background.default" }}
-        aria-live="polite"
-      >
-        {busy && !feedback && (
-          <CircularProgress size={20} aria-label="Đang phân tích" />
+        {busy && <CircularProgress size={16} aria-label="Đang phân tích" />}
+        {canExpand && (
+          <Icon
+            icon={open ? "mdi:chevron-up" : "mdi:chevron-down"}
+            width={22}
+            aria-hidden
+          />
         )}
-        {!busy && !feedback && (
-          <Typography color="text.secondary">
-            Đi một nước, huấn luyện viên sẽ nhận xét.
-          </Typography>
-        )}
-        {feedback && (
-          <Stack gap={0.75}>
-            <Stack direction="row" gap={1} alignItems="center">
-              {feedback.classification && (
-                <Image
-                  src={asset(`/icons/${feedback.classification}.png`)}
-                  alt=""
-                  width={22}
-                  height={22}
-                />
-              )}
-              <Typography
-                fontWeight={700}
-                color={
-                  feedback.classification
-                    ? CLASSIFICATION_COLORS[feedback.classification]
-                    : undefined
-                }
-              >
-                {feedback.san} — {feedback.label}
-              </Typography>
-              {busy && (
-                <CircularProgress
-                  size={14}
-                  sx={{ ml: "auto" }}
-                  aria-label="Đang phân tích"
-                />
-              )}
-            </Stack>
-            {feedback.sentences.map((s) => (
-              <Typography key={s} variant="body2">
-                {s}
-              </Typography>
-            ))}
-          </Stack>
-        )}
-      </Paper>
-      <Stack direction="row" gap={1}>
-        <Button
-          variant="contained"
-          color="secondary"
-          onClick={showHint}
-          disabled={game.turn() !== playerColor}
-          sx={{ flex: 1 }}
-        >
-          {hintText?.fen === game.fen()
-            ? hintText.san
-              ? `Gợi ý: ${hintText.san}`
-              : "Chưa có gợi ý"
-            : "Gợi ý"}
-        </Button>
-        <Button
-          variant="outlined"
-          color="secondary"
-          onClick={showPlan}
-          disabled={game.turn() !== playerColor || !!planShown}
-          sx={{ flex: 1 }}
-        >
-          Nên làm gì?
-        </Button>
       </Stack>
-      {planShown && (
-        <Paper variant="outlined" sx={{ p: 1.5 }} aria-live="polite">
-          {planShown.lines ? (
-            <Stack gap={0.75}>
-              {planShown.lines.map((l) => (
-                <Typography
-                  key={l}
-                  variant="body2"
-                  fontWeight={l.startsWith("Kế hoạch") ? 700 : undefined}
-                >
-                  {l}
-                </Typography>
-              ))}
-            </Stack>
-          ) : (
-            <CircularProgress size={20} aria-label="Đang tìm kế hoạch" />
-          )}
-        </Paper>
-      )}
-    </Stack>
+      <Typography variant="body2" noWrap={!open} color="text.secondary">
+        {lines[0]}
+      </Typography>
+      <Collapse in={open}>
+        <Stack gap={0.5} mt={0.5}>
+          {[...lines.slice(1), ...extra].map((l) => (
+            <Typography key={l} variant="body2" color="text.secondary">
+              {l}
+            </Typography>
+          ))}
+        </Stack>
+      </Collapse>
+    </ButtonBase>
+  );
+}
+
+export function CoachActions({ coach }: { coach: CoachPanelState }) {
+  if (!coach.enabled) return null;
+  const { myTurn, hintShown, planShown, showHint, showPlan } = coach;
+  return (
+    <>
+      <ActionButton
+        icon="mdi:lightbulb-on-outline"
+        label={hintShown ? (hintShown.san ?? "Không có") : "Gợi ý"}
+        onClick={showHint}
+        disabled={!myTurn}
+      />
+      <ActionButton
+        icon="mdi:compass-outline"
+        label="Nên làm gì"
+        onClick={showPlan}
+        disabled={!myTurn || !!planShown}
+      />
+    </>
   );
 }

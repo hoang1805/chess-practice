@@ -48,6 +48,8 @@ export interface Props {
   // /play only: pencil mode, taps draw arrows.
   drawing?: boolean;
   extraArrows?: Arrow[];
+  // /play coach: classification icon in the corner of a square.
+  badge?: { square: string; classification: MoveClassification };
 }
 
 export default function Board({
@@ -66,6 +68,7 @@ export default function Board({
   confirmMoves = false,
   drawing = false,
   extraArrows,
+  badge,
 }: Props) {
   const boardRef = useRef<HTMLDivElement>(null);
   const game = useAtomValue(gameAtom);
@@ -394,15 +397,19 @@ export default function Board({
             id={`${boardId}-${canPlay}`}
             position={pending?.fen ?? gameFen}
             areArrowsAllowed={drawArrows}
-            customSquareStyles={
-              drawn.from
-                ? {
-                    [drawn.from]: {
-                      boxShadow: `inset 0 0 0 4px ${DRAWN_ARROW}`,
-                    },
-                  }
-                : undefined
-            }
+            customSquareStyles={{
+              ...(badge && {
+                [badge.square]: {
+                  backgroundImage: `url(${asset(`/icons/${badge.classification}.png`)})`,
+                  backgroundSize: "38%",
+                  backgroundPosition: "top 2px right 2px",
+                  backgroundRepeat: "no-repeat",
+                },
+              }),
+              ...(drawn.from && {
+                [drawn.from]: { boxShadow: `inset 0 0 0 4px ${DRAWN_ARROW}` },
+              }),
+            }}
             onPieceDrop={onPieceDrop}
             boardOrientation={
               boardOrientation === Color.White ? "white" : "black"

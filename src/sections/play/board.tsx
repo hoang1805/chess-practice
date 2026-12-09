@@ -22,7 +22,7 @@ import { useEngine } from "@/hooks/useEngine";
 import { useMaia } from "@/hooks/useMaia";
 import { uciMoveParams } from "@/lib/chess";
 import Board from "@/components/board";
-import { Color } from "@/types/enums";
+import { Color, MoveClassification } from "@/types/enums";
 import { useGameData } from "@/hooks/useGameData";
 import { usePlayersData } from "@/hooks/usePlayersData";
 import { sleep } from "@/lib/helpers";
@@ -34,7 +34,11 @@ import { Arrow } from "react-chessboard/dist/chessboard/types";
 
 const humanDelayMs = () => 500 + Math.random() * 1500;
 
-export default function BoardContainer() {
+export default function BoardContainer({
+  badge,
+}: {
+  badge?: { square: string; classification: MoveClassification };
+}) {
   const screenSize = useScreenSize();
   const stockfish = useEngine(DEFAULT_ENGINE);
   const { maia, failed: maiaFailed } = useMaia();
@@ -104,6 +108,7 @@ export default function BoardContainer() {
     };
   }, [gameFen, isGameInProgress, maia, maiaFailed, stockfish]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const stripShown = isGameInProgress && mode === "practice";
   const boardSize = useMemo(() => {
     const width = screenSize.width;
     const height = screenSize.height;
@@ -114,8 +119,9 @@ export default function BoardContainer() {
       return height > width ? width - 8 : Math.min(width - 8, height);
     }
 
-    return Math.min(width - 300, height * 0.83);
-  }, [screenSize]);
+    // Practice games have the 64px coach strip above the board.
+    return Math.min(width - 300, height * 0.83 - (stripShown ? 72 : 0));
+  }, [screenSize, stripShown]);
 
   const [viewPly, setViewPly] = useAtom(viewPlyAtom);
   const plies = game.history().length;
@@ -159,6 +165,7 @@ export default function BoardContainer() {
       confirmMoves={confirmMoves}
       drawing={drawing}
       extraArrows={extraArrows}
+      badge={viewing ? undefined : badge}
     />
   );
 }

@@ -13,6 +13,9 @@ import { MoveClassification } from "@/types/enums";
 
 export type CoachFeedback = {
   san: string;
+  // Where the move landed and the position after it, to badge the square on the board.
+  to: string;
+  after: string;
   classification?: MoveClassification;
   label: string;
   sentences: string[];
@@ -85,6 +88,8 @@ export const useCoach = (
         });
         setFeedback({
           san: target.san,
+          to: target.to,
+          after: target.after,
           classification,
           label: classification ? CLASSIFICATION_VI[classification] : "",
           sentences: classification ? sentences.slice(1) : sentences,

@@ -8,10 +8,12 @@ import { isGameInProgressAtom } from "@/sections/play/states";
 import { Grid2 as Grid } from "@mui/material";
 import { useAtomValue } from "jotai";
 import { useGameLifecycle } from "@/sections/play/useGameLifecycle";
+import { CoachStrip, useCoachPanel } from "@/sections/play/coachPanel";
 
 export default function Play() {
   const isGameInProgress = useAtomValue(isGameInProgressAtom);
   useGameLifecycle();
+  const coach = useCoachPanel();
 
   return (
     <Grid
@@ -22,7 +24,10 @@ export default function Play() {
     >
       <PageTitle title="Chơi với bot" />
 
-      <Board />
+      <Grid size={{ xs: 12, md: "auto" }} container direction="column">
+        <CoachStrip coach={coach} />
+        <Board badge={coach.badge} />
+      </Grid>
 
       <Grid
         container
@@ -30,8 +35,8 @@ export default function Play() {
         alignItems="center"
         size={{ xs: 12, md: "grow" }}
         marginTop={{ xs: 0, md: "2.5em" }}
-        padding={{ xs: 2, md: 3 }}
-        rowGap={2}
+        padding={{ xs: 1.5, md: 3 }}
+        rowGap={1.5}
         sx={{
           bgcolor: "background.paper",
           borderRadius: { md: 2 },
@@ -39,7 +44,7 @@ export default function Play() {
         }}
       >
         <MoveNavigator />
-        <GameInProgress />
+        <GameInProgress coach={coach} />
         <GameRecap />
         {!isGameInProgress && <GameSettingsButton />}
       </Grid>

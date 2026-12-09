@@ -115,17 +115,14 @@ export default function MoveNavigator() {
           </IconButton>
         )}
       </Stack>
-      <Typography
-        variant="body2"
-        color={viewPly === null ? "text.secondary" : "warning.main"}
-        aria-live="polite"
-      >
-        {pencil && drawArrows
-          ? "Đang vẽ: chạm 2 ô để vẽ mũi tên, chạm 1 ô 2 lần để đánh dấu."
-          : viewPly === null
-            ? `Nước ${Math.ceil(total / 2)} · ${total} nửa nước`
+      {/* Only when it says something the board does not: saves a line on phones. */}
+      {(viewPly !== null || (pencil && drawArrows)) && (
+        <Typography variant="body2" color="warning.main" aria-live="polite">
+          {pencil && drawArrows
+            ? "Đang vẽ: chạm 2 ô để vẽ mũi tên, chạm 1 ô 2 lần để đánh dấu."
             : `Đang xem lại nước ${current}/${total}. Bấm ⏭ để về thế cờ hiện tại.`}
-      </Typography>
+        </Typography>
+      )}
     </Stack>
   );
 }
