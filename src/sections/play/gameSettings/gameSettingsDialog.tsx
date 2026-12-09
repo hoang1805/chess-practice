@@ -34,7 +34,7 @@ import {
   PlayMode,
 } from "../states";
 import { useChessActions } from "@/hooks/useChessActions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getGameFromPgn } from "@/lib/chess";
 import { BOTS } from "@/data/bots";
 import { resumeClock, startClock } from "@/lib/clock";
@@ -47,9 +47,11 @@ const INCREMENTS = [0, 2, 5, 10];
 interface Props {
   open: boolean;
   onClose: () => void;
+  // From an opening course: practice game starting from that line, as that side.
+  preset?: { pgn: string; color: "w" | "b" } | null;
 }
 
-export default function GameSettingsDialog({ open, onClose }: Props) {
+export default function GameSettingsDialog({ open, onClose, preset }: Props) {
   const [botId, setBotId] = useAtom(selectedBotIdAtom);
   const [mode, setMode] = useAtom(modeAtom);
   const [tc, setTc] = useAtom(timeControlAtom);
@@ -61,6 +63,12 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
   const setRatingChange = useSetAtom(ratingChangeAtom);
   const { reset: resetGame } = useChessActions(gameAtom);
   const [startingPositionInput, setStartingPositionInput] = useState("");
+  useEffect(() => {
+    if (!open || !preset) return;
+    setMode("practice");
+    setPlayerColor(preset.color === "w" ? Color.White : Color.Black);
+    setStartingPositionInput(preset.pgn);
+  }, [open, preset]); // eslint-disable-line react-hooks/exhaustive-deps
   const [parsingError, setParsingError] = useState("");
   const fullScreen = useMediaQuery(useTheme().breakpoints.down("sm"));
 

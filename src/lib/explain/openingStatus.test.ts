@@ -30,8 +30,8 @@ describe("openingStatus", () => {
   });
 
   it("black player", () => {
-    expect(openingStatus(["e4", "c5", "Nf3", "Nc6"], "b").offCourse).toBe(
-      "Bạn đi Nc6, còn bài Phòng thủ Sicilian (biến Najdorf) dạy d6."
+    expect(openingStatus(["e4", "c5", "Nf3", "e6"], "b").offCourse).toBe(
+      "Bạn đi e6, còn bài Phòng thủ Sicilian (biến Najdorf) dạy d6."
     );
   });
 
