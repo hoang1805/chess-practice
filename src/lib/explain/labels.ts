@@ -4,6 +4,7 @@ export const CLASSIFICATION_VI: Record<MoveClassification, string> = {
   // chess.com wording: Brilliant, Great, Best, Excellent, Good, Book, …, Miss, Blunder.
   [MoveClassification.Splendid]: "Thiên tài",
   [MoveClassification.Perfect]: "Tuyệt vời",
+  [MoveClassification.Tricky]: "Hóc búa (Tricky)",
   [MoveClassification.Best]: "Tốt nhất",
   [MoveClassification.Excellent]: "Xuất sắc",
   [MoveClassification.Okay]: "Tốt",

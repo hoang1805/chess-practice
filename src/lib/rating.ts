@@ -33,6 +33,13 @@ export const toChesscom = (lichess: number): number => {
   return Math.round(lichessToChesscom(x));
 };
 
+// The reverse, for models that think in Lichess ratings.
+export const toLichess = (chesscom: number): number => {
+  const lo = lichessToChesscom(MIN_FIT);
+  if (chesscom < lo) return Math.round(MIN_FIT - (lo - chesscom));
+  return Math.round(Math.min(chesscomToLichess(chesscom), MAX_FIT));
+};
+
 // chess.com rates with Glicko: how far a result moves you depends on how sure the system is (RD).
 const Q = Math.LN10 / 400;
 export const MAX_RD = 350; // brand-new player

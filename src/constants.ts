@@ -8,6 +8,7 @@ export const CLASSIFICATION_COLORS: Record<MoveClassification, string> = {
   [MoveClassification.Forced]: "#dbac86",
   [MoveClassification.Splendid]: "#19d4af",
   [MoveClassification.Perfect]: "#3894eb",
+  [MoveClassification.Tricky]: "#a56de2",
   [MoveClassification.Best]: "#22ac38",
   [MoveClassification.Excellent]: "#22ac38",
   [MoveClassification.Okay]: "#74b038",

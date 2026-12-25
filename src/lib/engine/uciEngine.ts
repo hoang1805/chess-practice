@@ -13,6 +13,8 @@ import { computeAccuracy } from "./helpers/accuracy";
 import { finishedEval } from "../chess";
 import { getMovesClassification } from "./helpers/moveClassification";
 import { computeEstimatedElo } from "./helpers/estimateElo";
+import { markTricky } from "./helpers/trickyMove";
+import { predictHuman } from "../maia/maiaClient";
 import { EngineWorker, WorkerJob } from "@/types/engine";
 import { getEngineWorker, sendCommandsToWorker } from "./worker";
 import { logMessageIfLocalhost } from "../helpers";
@@ -294,10 +296,12 @@ export class UciEngine {
     await this.setWorkersNb(1);
     this.isReady = true;
 
-    const positionsWithClassification = getMovesClassification(
-      positions,
+    const positionsWithClassification = await markTricky(
+      getMovesClassification(positions, uciMoves, fens),
       uciMoves,
-      fens
+      fens,
+      predictHuman,
+      playersRatings ?? {}
     );
     const accuracy = computeAccuracy(positions);
     const estimatedElo = computeEstimatedElo(

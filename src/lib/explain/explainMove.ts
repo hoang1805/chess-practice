@@ -159,6 +159,10 @@ export const explainMove = (i: ExplainInput): string[] => {
     out.push(`Ăn ${PIECE_VI[captured]} đúng lúc.`);
   }
 
+  if (i.classification === MoveClassification.Tricky)
+    out.push(
+      "Không phải nước tốt nhất, nhưng tạo bẫy hoặc đòn đe dọa khiến đối thủ khó đáp đúng."
+    );
   if (!bad)
     out.push(...describeMove(afterMove, mover, i.classification, i.opening));
 

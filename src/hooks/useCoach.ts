@@ -3,7 +3,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_ENGINE, PRACTICE_DEPTH } from "@/constants";
 import { useEngine } from "@/hooks/useEngine";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
+import { markTricky } from "@/lib/engine/helpers/trickyMove";
 import { createEvalQueue } from "@/lib/evalQueue";
+import { predictHuman } from "@/lib/maia/maiaClient";
+import { loadProfile } from "@/lib/storage";
 import { evalAfterMove } from "@/lib/evalAfterMove";
 import { explainMove } from "@/lib/explain/explainMove";
 import { planAdvice } from "@/lib/explain/planAdvice";
@@ -82,16 +85,20 @@ export const useCoach = (
       const after =
         evalAfterMove(before, uci) ??
         (await queue.request([target.before, target.after]))[1];
-      return [before, after];
+      const fens = [target.before, target.after];
+      const { rating } = loadProfile();
+      const [, classified] = await markTricky(
+        getMovesClassification([before, after], [uci], fens),
+        [uci],
+        fens,
+        predictHuman,
+        { white: rating, black: rating }
+      );
+      return { before, after, classified };
     };
     evaluate()
-      .then(([before, after]) => {
+      .then(({ before, after, classified }) => {
         if (!alive) return;
-        const classified = getMovesClassification(
-          [before, after],
-          [uci],
-          [target.before, target.after]
-        )[1];
         const classification = classified.moveClassification;
         const sentences = explainMove({
           fenBefore: target.before,

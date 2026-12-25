@@ -53,6 +53,7 @@ export default function MovesClassificationsRecap() {
 export const sortedMoveClassfications = [
   MoveClassification.Splendid,
   MoveClassification.Perfect,
+  MoveClassification.Tricky,
   MoveClassification.Best,
   MoveClassification.Excellent,
   MoveClassification.Okay,
