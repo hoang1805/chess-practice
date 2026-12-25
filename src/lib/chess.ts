@@ -136,6 +136,9 @@ export const getEvaluationBarValue = (
   const whiteBarPercentage = getPositionWinPercentage(position);
   const bestLine = position.lines[0];
 
+  if (bestLine.mate && !bestLine.pv.length)
+    return { label: bestLine.mate > 0 ? "1-0" : "0-1", whiteBarPercentage };
+
   if (bestLine.mate) {
     return { label: `M${Math.abs(bestLine.mate)}`, whiteBarPercentage };
   }
@@ -151,6 +154,18 @@ export const getEvaluationBarValue = (
   }
 
   return { whiteBarPercentage, label };
+};
+
+// A finished position needs no engine (which has no move to give): mate is won, a stalemate is level.
+export const finishedEval = (fen: string): PositionEval | undefined => {
+  const mated = getWhoIsCheckmated(fen);
+  if (mated)
+    return {
+      lines: [{ pv: [], depth: 0, multiPv: 1, mate: mated === "w" ? -1 : 1 }],
+    };
+  if (getIsStalemate(fen))
+    return { lines: [{ pv: [], depth: 0, multiPv: 1, cp: 0 }] };
+  return undefined;
 };
 
 export const getIsStalemate = (fen: string): boolean => {

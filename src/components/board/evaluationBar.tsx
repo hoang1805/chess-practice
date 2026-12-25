@@ -24,7 +24,9 @@ export default function EvaluationBar({
 
   useEffect(() => {
     const bestLine = position?.eval?.lines[0];
-    if (!position.eval || !bestLine || bestLine.depth < 6) return;
+    // Skip shallow, jumpy scores; a finished game has no line to search but its score is final.
+    if (!position.eval || !bestLine) return;
+    if (bestLine.depth < 6 && bestLine.pv.length) return;
 
     const evalBar = getEvaluationBarValue(position.eval);
     setEvalBar(evalBar);

@@ -2,9 +2,9 @@ export type Bot = {
   id: string;
   name: string;
   label: string; // chess.com rating, as shown to the user
-  rating: number; // same, as a number
+  rating: number; // same, as a number; the opponent rating when a rated game is scored
   engine: "maia" | "stockfish";
-  elo: number; // Maia selfElo / Stockfish UCI_Elo; also the opponent rating for updateRating
+  elo: number; // Maia selfElo / Stockfish UCI_Elo (Lichess scale)
 };
 
 const maia = (label: string, name: string, elo: number): Bot => ({
@@ -42,7 +42,7 @@ export const BOTS: Bot[] = [
 
 export const recommendBot = (rating: number): Bot =>
   BOTS.reduce((best, bot) => {
-    const d = Math.abs(bot.elo - rating);
-    const bestD = Math.abs(best.elo - rating);
-    return d < bestD || (d === bestD && bot.elo > best.elo) ? bot : best;
+    const d = Math.abs(bot.rating - rating);
+    const bestD = Math.abs(best.rating - rating);
+    return d < bestD || (d === bestD && bot.rating > best.rating) ? bot : best;
   });

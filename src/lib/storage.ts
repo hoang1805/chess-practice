@@ -1,11 +1,12 @@
-import { Bot } from "@/data/bots";
+import { Bot, BOTS } from "@/data/bots";
 import { ClockState, Side, TimeControl } from "./clock";
-import { updateRating } from "./rating";
+import { MAX_RD, rdAfterIdle, toChesscom, updateRating } from "./rating";
 
 export type GameResult = 0 | 0.5 | 1;
 
 export type Profile = {
-  rating: number; // Lichess scale
+  rating: number; // chess.com scale
+  rd: number; // Glicko rating deviation: how unsure the rating still is
   ratedGames: number;
   history: {
     date: string;
@@ -38,8 +39,34 @@ const read = <T>(key: string): T | null => {
   }
 };
 
-export const loadProfile = (): Profile =>
-  read<Profile>(PROFILE_KEY) ?? { rating: 800, ratedGames: 0, history: [] };
+export const START_RATING = toChesscom(800);
+
+// Profiles saved before Glicko had no RD and kept ratings on the Lichess scale: keep the numbers
+// they showed, and replay the games to learn how sure the rating is.
+const upgrade = (old: Omit<Profile, "rd">): Profile => {
+  const history = old.history.map((h) => ({
+    ...h,
+    rating: toChesscom(h.rating),
+  }));
+  let rating = START_RATING;
+  let rd = MAX_RD;
+  let last: string | undefined;
+  for (const h of history) {
+    if (last) rd = rdAfterIdle(rd, Date.parse(h.date) - Date.parse(last));
+    const bot = BOTS.find((b) => b.id === h.botId);
+    if (bot) rd = updateRating({ rating, rd }, bot.rating, h.result).rd;
+    rating = h.rating;
+    last = h.date;
+  }
+  return { ...old, rating: toChesscom(old.rating), rd, history };
+};
+
+export const loadProfile = (): Profile => {
+  const p = read<Profile>(PROFILE_KEY);
+  if (!p)
+    return { rating: START_RATING, rd: MAX_RD, ratedGames: 0, history: [] };
+  return p.rd === undefined ? upgrade(p) : p;
+};
 
 export const saveProfile = (p: Profile) =>
   localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
@@ -50,9 +77,18 @@ export const recordRatedResult = (
   result: GameResult,
   gameRating?: number
 ): Profile => {
-  const rating = updateRating(p.rating, bot.elo, result, p.ratedGames);
+  const last = p.history.at(-1)?.date;
+  const { rating, rd } = updateRating(
+    {
+      rating: p.rating,
+      rd: last ? rdAfterIdle(p.rd, Date.now() - Date.parse(last)) : p.rd,
+    },
+    bot.rating,
+    result
+  );
   return {
     rating,
+    rd,
     ratedGames: p.ratedGames + 1,
     history: [
       ...p.history,

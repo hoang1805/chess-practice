@@ -67,6 +67,7 @@ export default function GraphTab(props: GridProps) {
         [
           MoveClassification.Splendid,
           MoveClassification.Perfect,
+          MoveClassification.Tricky,
           MoveClassification.Blunder,
           MoveClassification.Mistake,
         ].includes(moveClass) ||

@@ -10,9 +10,11 @@ import {
   parseEvaluationResults,
 } from "./helpers/parseResults";
 import { computeAccuracy } from "./helpers/accuracy";
-import { getIsStalemate, getWhoIsCheckmated } from "../chess";
+import { finishedEval } from "../chess";
 import { getMovesClassification } from "./helpers/moveClassification";
 import { computeEstimatedElo } from "./helpers/estimateElo";
+import { markTricky } from "./helpers/trickyMove";
+import { predictHuman } from "../maia/maiaClient";
 import { EngineWorker, WorkerJob } from "@/types/engine";
 import { getEngineWorker, sendCommandsToWorker } from "./worker";
 import { logMessageIfLocalhost } from "../helpers";
@@ -280,33 +282,9 @@ export class UciEngine {
 
     await Promise.all(
       fens.map(async (fen, i) => {
-        const whoIsCheckmated = getWhoIsCheckmated(fen);
-        if (whoIsCheckmated) {
-          updateEval(i, {
-            lines: [
-              {
-                pv: [],
-                depth: 0,
-                multiPv: 1,
-                mate: whoIsCheckmated === "w" ? -1 : 1,
-              },
-            ],
-          });
-          return;
-        }
-
-        const isStalemate = getIsStalemate(fen);
-        if (isStalemate) {
-          updateEval(i, {
-            lines: [
-              {
-                pv: [],
-                depth: 0,
-                multiPv: 1,
-                cp: 0,
-              },
-            ],
-          });
+        const finished = finishedEval(fen);
+        if (finished) {
+          updateEval(i, finished);
           return;
         }
 
@@ -318,10 +296,12 @@ export class UciEngine {
     await this.setWorkersNb(1);
     this.isReady = true;
 
-    const positionsWithClassification = getMovesClassification(
-      positions,
+    const positionsWithClassification = await markTricky(
+      getMovesClassification(positions, uciMoves, fens),
       uciMoves,
-      fens
+      fens,
+      predictHuman,
+      playersRatings ?? {}
     );
     const accuracy = computeAccuracy(positions);
     const estimatedElo = computeEstimatedElo(

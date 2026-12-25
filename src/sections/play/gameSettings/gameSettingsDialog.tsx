@@ -38,7 +38,6 @@ import { useEffect, useState } from "react";
 import { getGameFromPgn } from "@/lib/chess";
 import { BOTS } from "@/data/bots";
 import { resumeClock, startClock } from "@/lib/clock";
-import { formatRating } from "@/lib/rating";
 import { loadProfile } from "@/lib/storage";
 
 const MINUTES = [3, 5, 10, 15, 30];
@@ -140,7 +139,7 @@ export default function GameSettingsDialog({ open, onClose, preset }: Props) {
 
           <Typography variant="body2" color="text.secondary">
             {mode === "rated"
-              ? `Có đồng hồ, không gợi ý, không đi lại. Elo của bạn: ${formatRating(loadProfile().rating)}.`
+              ? `Có đồng hồ, không gợi ý, không đi lại. Elo của bạn: ${loadProfile().rating}.`
               : "Không tính giờ. Có nhận xét sau mỗi nước, gợi ý và đi lại."}
           </Typography>
 

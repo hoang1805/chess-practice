@@ -12,32 +12,50 @@ export const computeEstimatedElo = (
 
   const cpl = getPlayersAverageCpl(positions);
   const estimate = (side: "w" | "b", own?: number, opponent?: number) => {
-    const anchor = own ?? opponent;
     // Without any known rating, only undecided moves are trusted (else a weak opponent's early
     // blunder inflates everything). With one, fall back to all moves and stay near that rating.
-    if (anchor === undefined) {
+    if (own === undefined && opponent === undefined) {
       const c = cpl[side].undecided;
-      return c === undefined ? undefined : getEloFromRatingAndCpl(c, undefined);
+      return c === undefined ? undefined : Math.round(eloFromCpl(c));
     }
     const c = cpl[side].undecided ?? cpl[side].all;
     if (c === undefined) return undefined;
+    const mine = own ?? opponent!;
+    const theirs = opponent ?? own!;
+    const anchor = (1 - OPPONENT_WEIGHT) * mine + OPPONENT_WEIGHT * theirs;
     return Math.round(
       ceilsNumber(
-        getEloFromRatingAndCpl(c, anchor),
-        anchor - MAX_SWING,
-        anchor + MAX_SWING
+        (anchor + eloFromCpl(c)) / 2,
+        Math.max(100, mine - MAX_SWING),
+        mine + MAX_SWING
       )
     );
   };
 
   return {
-    white: estimate("w", whiteElo, blackElo),
-    black: estimate("b", blackElo, whiteElo),
+    white: estimate("w", whiteElo || undefined, blackElo || undefined),
+    black: estimate("b", blackElo || undefined, whiteElo || undefined),
   };
 };
 
+// chess.com publishes no formula. What it says or players measured, and this follows:
+// - it averages out near your real rating (support article);
+// - moving both players' ratings by 1000 moves the estimate about 500, and the opponent's rating
+//   counts about three times as much as your own (forum measurements).
+const OPPONENT_WEIGHT = 0.75;
 // One game says only so much: an anchored estimate stays within this distance of the rating.
 const MAX_SWING = 400;
+
+// Measured, not guessed: 410 equal-rated games between Maia at 200–2000 (chess.com scale),
+// scored by Stockfish; fitted on the average log centipawn loss per level.
+const FIT_SCALE = 1868;
+const FIT_CPL = 112.7;
+const eloFromCpl = (averageCpl: number) =>
+  ceilsNumber(
+    FIT_SCALE * Math.log(FIT_CPL / Math.max(averageCpl, 10)),
+    100,
+    3200
+  );
 
 const getPositionCp = (position: PositionEval): number => {
   const line = position.lines[0];
@@ -93,29 +111,4 @@ const getPlayersAverageCpl = (
       countAll[k] >= MIN_MOVES_ANCHORED ? lossAll[k] / countAll[k] : undefined,
   });
   return { w: side("w"), b: side("b") };
-};
-
-// Source: https://lichess.org/forum/general-chess-discussion/how-to-estimate-your-elo-for-a-game-using-acpl-and-what-it-realistically-means
-const getEloFromAverageCpl = (averageCpl: number) =>
-  3100 * Math.exp(-0.01 * averageCpl);
-
-const getAverageCplFromElo = (elo: number) =>
-  -100 * Math.log(Math.min(elo, 3100) / 3100);
-
-const getEloFromRatingAndCpl = (
-  gameCpl: number,
-  rating: number | undefined
-): number => {
-  const eloFromCpl = getEloFromAverageCpl(gameCpl);
-  if (!rating) return eloFromCpl;
-
-  const expectedCpl = getAverageCplFromElo(rating);
-  const cplDiff = gameCpl - expectedCpl;
-  if (cplDiff === 0) return eloFromCpl;
-
-  if (cplDiff > 0) {
-    return rating * Math.exp(-0.005 * cplDiff);
-  } else {
-    return rating / Math.exp(-0.005 * -cplDiff);
-  }
 };

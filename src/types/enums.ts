@@ -18,6 +18,7 @@ export enum MoveClassification {
   Best = "best",
   Forced = "forced",
   Opening = "opening",
+  Tricky = "tricky",
   Perfect = "perfect",
   Splendid = "splendid",
 }

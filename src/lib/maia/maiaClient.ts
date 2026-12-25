@@ -56,3 +56,16 @@ export class MaiaClient implements MaiaLike {
     this.worker.terminate();
   }
 }
+
+// One Maia worker for the whole app: loading the model is the slow part.
+let shared: Promise<MaiaClient> | null = null;
+export const getMaia = (): Promise<MaiaClient> => {
+  shared ??= MaiaClient.create().catch((e) => {
+    shared = null; // retry on the next request
+    throw e;
+  });
+  return shared;
+};
+
+export const predictHuman = async (fen: string, elo: number) =>
+  (await getMaia()).predict(fen, elo);

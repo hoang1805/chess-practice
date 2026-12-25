@@ -22,21 +22,19 @@ import {
 } from "recharts";
 import { PageTitle } from "@/components/pageTitle";
 import { BOTS, recommendBot } from "@/data/bots";
-import { formatRating, toChesscom } from "@/lib/rating";
-import { loadProfile, Profile } from "@/lib/storage";
-
-const chartValue = toChesscom;
+import { loadProfile, Profile, START_RATING } from "@/lib/storage";
 
 export default function Rating() {
   const [profile, setProfile] = useState<Profile | null>(null);
   useEffect(() => setProfile(loadProfile()), []);
   if (!profile) return null;
 
-  const provisional = profile.ratedGames < 10;
+  // Glicko: below this the rating barely jumps any more.
+  const provisional = profile.rd > 110;
   const next = recommendBot(profile.rating);
   const chart = [
-    { n: 0, elo: chartValue(800) },
-    ...profile.history.map((h, i) => ({ n: i + 1, elo: chartValue(h.rating) })),
+    { n: 0, elo: START_RATING },
+    ...profile.history.map((h, i) => ({ n: i + 1, elo: h.rating })),
   ];
   const estimates = profile.history
     .slice(-10)
@@ -66,14 +64,18 @@ export default function Rating() {
       <PageTitle title="Đánh giá elo" />
       <Typography variant="h4">Elo của bạn</Typography>
       <Typography variant="h2" fontWeight={700}>
-        {formatRating(profile.rating)}
+        {profile.rating}
       </Typography>
       <Stack direction="row" gap={1}>
         <Chip label={`${profile.ratedGames} ván tính điểm`} />
-        {provisional && <Chip color="warning" label="Tạm tính (dưới 10 ván)" />}
+        {provisional && (
+          <Chip color="warning" label="Tạm tính, còn dao động mạnh" />
+        )}
       </Stack>
       <Typography variant="body2" textAlign="center">
-        Elo theo thang chess.com.
+        Tính theo Glicko như chess.com: ván đầu lên xuống nhiều, càng chơi càng
+        ổn định (khoảng 8 điểm mỗi ván với đối thủ ngang sức), nghỉ lâu thì lại
+        dao động nhiều hơn.
       </Typography>
 
       {profile.history.length > 0 && (

@@ -11,6 +11,8 @@ import { CurrentPosition, PositionEval } from "@/types/eval";
 import { useAtom, useAtomValue } from "jotai";
 import { useEffect } from "react";
 import { getEvaluateGameParams } from "@/lib/chess";
+import { markTricky } from "@/lib/engine/helpers/trickyMove";
+import { predictHuman } from "@/lib/maia/maiaClient";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
 import { openings } from "@/data/openings";
 import { UciEngine } from "@/lib/engine/uciEngine";
@@ -158,6 +160,24 @@ export const useCurrentPosition = (engine: UciEngine | null) => {
           eval: positionsWithMoveClassification.slice(-1)[0],
           lastEval: positionsWithMoveClassification.slice(-2)[0],
         });
+
+        const headers = board.getHeaders();
+        const marked = await markTricky(
+          positionsWithMoveClassification,
+          uciMoves,
+          fens,
+          predictHuman,
+          {
+            white: Number(headers.WhiteElo) || undefined,
+            black: Number(headers.BlackElo) || undefined,
+          }
+        );
+        // The board may have moved on while the player model was thinking.
+        setCurrentPosition((cur) =>
+          cur.lastMove?.after === position.lastMove?.after && cur.eval
+            ? { ...cur, eval: marked.at(-1) }
+            : cur
+        );
       };
 
       getPositionEval();
