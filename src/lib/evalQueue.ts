@@ -63,7 +63,7 @@ export const createEvalQueue = (
       queue = queue.filter((f) => fens.includes(f));
       dropped.forEach((f) => settle(f, new Error("stale")));
       // Requested positions go first, in order.
-      const missing = fens.filter(
+      const missing = [...new Set(fens)].filter(
         (f) => !cache.has(f) && f !== running && !queue.includes(f)
       );
       queue = [...missing, ...queue];

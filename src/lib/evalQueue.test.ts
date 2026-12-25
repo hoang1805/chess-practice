@@ -67,4 +67,14 @@ describe("evalQueue", () => {
     await e.finish("A");
     await expect(second).resolves.toHaveLength(1);
   });
+
+  test("a position asked for twice in one request is searched once", async () => {
+    const e = fakeEngine();
+    const q = createEvalQueue(e.run);
+    const r = q.request(["A", "B", "B"]);
+    await e.finish("A");
+    await e.finish("B");
+    expect(await r).toHaveLength(3);
+    expect(e.ran).toEqual(["A", "B"]);
+  });
 });

@@ -13,7 +13,6 @@ import NextLink from "next/link";
 import { useEffect, useState } from "react";
 import { PageTitle } from "@/components/pageTitle";
 import { LESSONS } from "@/data/lessons";
-import { formatRating } from "@/lib/rating";
 import { isLessonDone } from "@/lib/progress";
 import { loadActiveGame, loadProfile } from "@/lib/storage";
 
@@ -45,7 +44,7 @@ const SECTIONS = [
 ];
 
 export default function Home() {
-  const [rating, setRating] = useState<string | null>(null);
+  const [rating, setRating] = useState<number | null>(null);
   const [hasActiveGame, setHasActiveGame] = useState(false);
   const [nextLesson, setNextLesson] = useState<{
     id: string;
@@ -53,7 +52,7 @@ export default function Home() {
   } | null>(null);
 
   useEffect(() => {
-    setRating(formatRating(loadProfile().rating));
+    setRating(loadProfile().rating);
     setHasActiveGame(!!loadActiveGame());
     setNextLesson(LESSONS.find((l) => !isLessonDone(l.id)) ?? null);
   }, []);
@@ -88,6 +87,17 @@ export default function Home() {
         fullWidth
       >
         {hasActiveGame ? "Tiếp tục ván đang dở" : "Chơi với bot"}
+      </Button>
+
+      <Button
+        component={NextLink}
+        href="/practice"
+        variant="contained"
+        color="secondary"
+        size="large"
+        fullWidth
+      >
+        Tự luyện (không cần bot)
       </Button>
 
       {nextLesson && (

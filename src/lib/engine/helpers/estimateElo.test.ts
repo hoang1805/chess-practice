@@ -29,12 +29,27 @@ describe("computeEstimatedElo", () => {
     expect(est?.black).toBeUndefined();
   });
 
-  test("anchored on known ratings: playing as expected keeps the rating", () => {
-    const cps: number[] = [];
-    // expected ACPL for 1200 ≈ 95; alternate a 95-cp loss for each side around 0
-    for (let i = 0; i < 40; i++) cps.push(i % 2 === 0 ? 48 : -47);
-    const est = computeEstimatedElo(game(cps), 1200, 1200);
-    expect(Math.abs((est?.white ?? 0) - 1200)).toBeLessThan(60);
+  // Every move loses `cpl` centipawns, around an even position.
+  const steady = (cpl: number) =>
+    game(Array.from({ length: 41 }, (_, i) => (i % 2 ? -cpl / 2 : cpl / 2)));
+
+  test.each([
+    [400, 91],
+    [1000, 66],
+    [1800, 43],
+  ])("a typical game for a %i player is estimated near %i", (elo, cpl) => {
+    const est = computeEstimatedElo(steady(cpl), elo, elo);
+    expect(Math.abs(est!.white! - elo)).toBeLessThan(60);
+    expect(Math.abs(est!.black! - elo)).toBeLessThan(60);
+  });
+
+  test("like chess.com: +1000 on both ratings adds about 500, mostly from the opponent's", () => {
+    const e = (own: number, opp: number) =>
+      computeEstimatedElo(steady(66), own, opp)!.white!;
+    expect(e(1300, 1300) - e(1000, 1000)).toBe(150);
+    expect(e(1000, 1300) - e(1000, 1000)).toBeGreaterThan(
+      2 * (e(1300, 1000) - e(1000, 1000))
+    );
   });
 });
 

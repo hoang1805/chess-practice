@@ -33,16 +33,38 @@ export const toChesscom = (lichess: number): number => {
   return Math.round(lichessToChesscom(x));
 };
 
-export const formatRating = (lichess: number): string =>
-  String(toChesscom(lichess));
+// chess.com rates with Glicko: how far a result moves you depends on how sure the system is (RD).
+const Q = Math.LN10 / 400;
+export const MAX_RD = 350; // brand-new player
+// RD of a settled player: chosen so a win or loss against an equal is worth 8, as on chess.com.
+export const MIN_RD = Math.sqrt(16 / Q);
+export const MIN_RATING = 100;
 
+const g = (rd: number) => 1 / Math.sqrt(1 + (3 * (Q * rd) ** 2) / Math.PI ** 2);
+
+// Bots have a fixed strength, so their rating counts as settled.
 export const updateRating = (
-  rating: number,
+  player: { rating: number; rd: number },
   opponent: number,
   score: 0 | 0.5 | 1,
-  ratedGamesPlayed: number
-): number => {
-  const k = ratedGamesPlayed < 10 ? 40 : 20;
-  const expected = 1 / (1 + 10 ** ((opponent - rating) / 400));
-  return Math.max(100, Math.round(rating + k * (score - expected)));
+  opponentRd = MIN_RD
+): { rating: number; rd: number } => {
+  const gOpp = g(opponentRd);
+  const expected = 1 / (1 + 10 ** ((-gOpp * (player.rating - opponent)) / 400));
+  const variance =
+    1 / (1 / player.rd ** 2 + (Q * gOpp) ** 2 * expected * (1 - expected));
+  return {
+    rating: Math.max(
+      MIN_RATING,
+      Math.round(player.rating + Q * variance * gOpp * (score - expected))
+    ),
+    rd: Math.max(MIN_RD, Math.sqrt(variance)),
+  };
 };
+
+// Confidence fades while you don't play: RD² grows 0.04 a minute (constant quoted from chess.com's forum, 2009).
+export const rdAfterIdle = (rd: number, idleMs: number): number =>
+  Math.min(
+    MAX_RD,
+    Math.sqrt(rd ** 2 + 0.04 * (Math.max(0, idleMs || 0) / 60_000))
+  );

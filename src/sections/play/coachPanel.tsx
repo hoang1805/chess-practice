@@ -92,7 +92,14 @@ export const useCoachPanel = () => {
 export type CoachPanelState = ReturnType<typeof useCoachPanel>;
 
 // Fixed two-line strip above the board, so the board never jumps; tap for the full text.
-export function CoachStrip({ coach }: { coach: CoachPanelState }) {
+export function CoachStrip({
+  coach,
+}: {
+  coach: Pick<
+    CoachPanelState,
+    "enabled" | "feedback" | "busy" | "opening" | "planShown"
+  >;
+}) {
   const [open, setOpen] = useState(false);
   // New verdict or plan: start collapsed so the board stays where the thumb expects it.
   const topic = coach.planShown ? "plan" : coach.feedback?.after;

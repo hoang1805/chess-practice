@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_ENGINE, PRACTICE_DEPTH } from "@/constants";
 import { useEngine } from "@/hooks/useEngine";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
@@ -8,8 +8,9 @@ import { evalAfterMove } from "@/lib/evalAfterMove";
 import { explainMove } from "@/lib/explain/explainMove";
 import { planAdvice } from "@/lib/explain/planAdvice";
 import { CLASSIFICATION_VI } from "@/lib/explain/labels";
-import { moveLineUciToSan } from "@/lib/chess";
+import { finishedEval, moveLineUciToSan } from "@/lib/chess";
 import { MoveClassification } from "@/types/enums";
+import { PositionEval } from "@/types/eval";
 
 export type CoachFeedback = {
   san: string;
@@ -22,32 +23,44 @@ export type CoachFeedback = {
 };
 
 // Practice-mode coach: evaluates before/after each player move with its own Stockfish worker.
+// "both": self practice, every move is the player's and the position is analysed as it stands.
 export const useCoach = (
   game: Chess,
-  playerColor: "w" | "b",
+  playerColor: "w" | "b" | "both",
   enabled: boolean
 ) => {
   const engine = useEngine(enabled ? DEFAULT_ENGINE : undefined);
   const [feedback, setFeedback] = useState<CoachFeedback | undefined>();
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState<
+    { fen: string; eval: PositionEval } | undefined
+  >();
+  const both = playerColor === "both";
 
   const queue = useMemo(
     () =>
       engine
-        ? createEvalQueue((fen) =>
-            engine.evaluatePositionWithUpdate({
-              fen,
-              depth: PRACTICE_DEPTH,
-              multiPv: 2,
-            })
+        ? createEvalQueue(
+            async (fen) =>
+              finishedEval(fen) ??
+              engine.evaluatePositionWithUpdate({
+                fen,
+                depth: PRACTICE_DEPTH,
+                multiPv: 2,
+                setPartialEval: both
+                  ? (e) => setLive({ fen, eval: e })
+                  : undefined,
+              })
           )
         : null,
-    [engine]
+    [engine, both]
   );
 
   // The player's latest move, even after the bot has replied (the reply must not cancel it).
   const history = game.history({ verbose: true });
-  const idx = history.map((m) => m.color).lastIndexOf(playerColor);
+  const idx = both
+    ? history.length - 1
+    : history.map((m) => m.color).lastIndexOf(playerColor);
   const target = idx >= 0 ? history[idx] : undefined;
   const key = target ? `${idx}:${target.after}` : "";
   const fen = game.fen();
@@ -63,6 +76,8 @@ export const useCoach = (
     const uci = target.from + target.to + (target.promotion ?? "");
     const evaluate = async () => {
       const [before] = await queue.request([target.before]); // usually prefetched already
+      // Another move came meanwhile: asking again would cancel the search for that one.
+      if (!alive) throw new Error("stale");
       // Playing a move the engine itself suggested (e.g. the hint) needs no new search.
       const after =
         evalAfterMove(before, uci) ??
@@ -108,25 +123,44 @@ export const useCoach = (
       queue.prefetch(fen);
   }, [fen, queue, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const hint = async (): Promise<string | undefined> => {
-    if (!queue || game.turn() !== playerColor) return undefined;
+  const evaluateCurrent = useCallback(async () => {
+    if (!queue) return undefined;
     const keep = target ? [target.before, target.after] : [];
-    const evals = await queue.request([...keep, fen]);
-    const best = evals[evals.length - 1].bestMove;
+    return (await queue.request([...keep, fen])).at(-1);
+  }, [queue, key, fen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Self practice: always analyse the position on the board.
+  useEffect(() => {
+    if (!enabled || !both) return;
+    let alive = true;
+    evaluateCurrent()
+      .then((e) => alive && e && setLive({ fen, eval: e }))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [evaluateCurrent, enabled, both, fen]);
+
+  const hint = async (): Promise<string | undefined> => {
+    if (game.turn() !== playerColor) return undefined;
+    const best = (await evaluateCurrent())?.bestMove;
     return best ? moveLineUciToSan(fen)(best) : undefined;
   };
 
   // "Nên làm gì?": the checklist always works from chess.js; the engine adds the concrete plan.
   const plan = async (): Promise<string[]> => {
-    if (!queue) return planAdvice(fen);
-    const keep = target ? [target.before, target.after] : [];
     try {
-      const evals = await queue.request([...keep, fen]);
-      return planAdvice(fen, evals[evals.length - 1]);
+      return planAdvice(fen, await evaluateCurrent());
     } catch {
       return planAdvice(fen);
     }
   };
 
-  return { feedback, hint, plan, busy };
+  return {
+    feedback,
+    hint,
+    plan,
+    busy,
+    live: live?.fen === fen ? live.eval : undefined,
+  };
 };

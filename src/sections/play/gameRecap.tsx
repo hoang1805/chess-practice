@@ -13,7 +13,6 @@ import { Button, Chip, Stack, Typography } from "@mui/material";
 import { setGameHeaders } from "@/lib/chess";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useRouter } from "next/router";
-import { formatRating, toChesscom } from "@/lib/rating";
 import { BOTS } from "@/data/bots";
 import { Color } from "@/types/enums";
 import { loadProfile, setPendingEstimate } from "@/lib/storage";
@@ -59,7 +58,7 @@ export default function GameRecap() {
     const bot = BOTS.find((b) => b.id === botId) ?? BOTS[1];
     const me = {
       name: "Bạn",
-      rating: toChesscom(ratingChange?.before ?? loadProfile().rating),
+      rating: ratingChange?.before ?? loadProfile().rating,
     };
     const them = { name: bot.name, rating: bot.rating };
     const gameToAnalysis = setGameHeaders(game, {
@@ -90,14 +89,13 @@ export default function GameRecap() {
       {mode === "rated" && ratingChange && (
         <Stack direction="row" gap={1} alignItems="center">
           <Typography>
-            Elo: {formatRating(ratingChange.before)} →{" "}
-            <b>{formatRating(ratingChange.after)}</b>
+            Elo: {ratingChange.before} → <b>{ratingChange.after}</b>
           </Typography>
           <Chip
             size="small"
             color={delta >= 0 ? "success" : "error"}
             label={`${delta >= 0 ? "+" : ""}${delta}`}
-            aria-label={`Thay đổi ${delta} điểm nội bộ`}
+            aria-label={`Thay đổi ${delta} điểm`}
           />
         </Stack>
       )}

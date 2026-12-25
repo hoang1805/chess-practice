@@ -17,6 +17,7 @@ const MenuOptions = [
   { text: "Học", icon: "mdi:school", href: "/learn" },
   { text: "Khai cuộc", icon: "mdi:book-open-variant", href: "/openings" },
   { text: "Chơi", icon: "streamline:chess-pawn", href: "/play" },
+  { text: "Tự luyện", icon: "mdi:swap-horizontal", href: "/practice" },
   { text: "Đánh giá", icon: "mdi:chart-line", href: "/rating" },
   {
     text: "Phân tích",
