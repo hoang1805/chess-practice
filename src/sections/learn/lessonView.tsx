@@ -2,6 +2,7 @@ import { Button, Divider, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useState } from "react";
 import MiniBoard from "@/components/miniBoard";
+import { PUZZLE_THEMES } from "@/data/puzzleThemes";
 import { markLessonDone } from "@/lib/progress";
 import { Lesson } from "@/types/lesson";
 import ExerciseBoard from "./exerciseBoard";
@@ -39,6 +40,16 @@ export default function LessonView({
         <Typography textAlign="center">
           Đã làm đúng {Math.min(solved, exercises)}/{exercises} bài tập
         </Typography>
+      )}
+      {lesson.practice && (
+        <Button
+          component={NextLink}
+          href={`/puzzles?theme=${lesson.practice}`}
+          variant="outlined"
+          sx={{ minHeight: 48 }}
+        >
+          Luyện thế cờ: {PUZZLE_THEMES[lesson.practice].label}
+        </Button>
       )}
       <Stack direction="row" justifyContent="center" gap={2}>
         <Button component={NextLink} href="/learn" variant="outlined">

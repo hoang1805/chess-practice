@@ -14,6 +14,8 @@ type Props = {
   fen: string;
   orientation?: "white" | "black";
   arrows?: [string, string][];
+  /** Squares to tint, e.g. the opponent's last move. */
+  highlight?: string[];
   /** Return true to accept the move. Promotions auto-queen. */
   onMove?: (uci: string) => boolean;
 };
@@ -23,6 +25,7 @@ export default function MiniBoard({
   fen,
   orientation = "white",
   arrows,
+  highlight,
   onMove,
 }: Props) {
   const pieceSet = useAtomValue(pieceSetAtom);
@@ -94,9 +97,12 @@ export default function MiniBoard({
         customDarkSquareStyle={{ backgroundColor: BOARD_DARK }}
         customLightSquareStyle={{ backgroundColor: BOARD_LIGHT }}
         customBoardStyle={{ borderRadius: "4px" }}
-        customSquareStyles={
-          from ? { [from]: { background: "rgba(255, 255, 0, 0.4)" } } : {}
-        }
+        customSquareStyles={Object.fromEntries(
+          [...(highlight ?? []), ...(from ? [from] : [])].map((sq) => [
+            sq,
+            { background: "rgba(255, 255, 0, 0.4)" },
+          ])
+        )}
       />
     </Box>
   );

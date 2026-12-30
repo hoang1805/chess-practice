@@ -35,6 +35,7 @@ export const pendingStartAtom = atom<{ pgn: string; color: "w" | "b" } | null>(
 export const drawingAtom = atom(false);
 // The practice hint, drawn as an arrow while its position is on the board.
 export const hintArrowAtom = atom<{
+  color?: string;
   fen: string;
   from: Square;
   to: Square;

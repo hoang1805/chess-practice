@@ -63,7 +63,7 @@ const passedPawn = (all: Piece[], c: Color): Square | undefined => {
   )[0]?.square;
 };
 
-const purpose = (g: Chess, m: Move): string | undefined => {
+export const purpose = (g: Chess, m: Move): string | undefined => {
   if (m.san.startsWith("O-O")) return "nhập thành";
   if (m.captured) return `ăn ${PIECE_VI[m.captured]}`;
   if (m.san.includes("+")) return "chiếu";
@@ -75,7 +75,7 @@ const purpose = (g: Chess, m: Move): string | undefined => {
   return t ? `tấn công ${PIECE_VI[t.type]} ở ${t.square}` : undefined;
 };
 
-const enginePlan = (fen: string, pv: string[]): string | undefined => {
+export const enginePlan = (fen: string, pv: string[]): string | undefined => {
   const g = new Chess(fen);
   const parts: string[] = [];
   for (let i = 0; i < Math.min(pv.length, 5); i++) {

@@ -5,6 +5,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     id: "chia-doi",
     course: "tactics",
     title: "Chĩa đôi",
+    practice: "fork",
     sections: [
       {
         text: "Chĩa đôi là khi một quân tấn công cùng lúc hai quân của đối phương. Đối phương chỉ cứu được một quân. Mã là quân chĩa đôi giỏi nhất vì đường đi khó đoán.",
@@ -35,6 +36,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     id: "ghim",
     course: "tactics",
     title: "Đòn ghim",
+    practice: "pin",
     sections: [
       {
         text: "Ghim là khi một quân không thể (hoặc không nên) di chuyển, vì nếu nó đi thì quân quý hơn ở phía sau sẽ bị ăn. Nếu quân phía sau là Vua thì quân bị ghim không được phép đi.",
@@ -65,6 +67,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     id: "xien",
     course: "tactics",
     title: "Đòn xiên",
+    practice: "skewer",
     sections: [
       {
         text: "Xiên giống ghim nhưng ngược lại: quân quý hơn đứng phía trước. Khi nó tránh đi, quân phía sau bị ăn. Đòn xiên hay gặp nhất là chiếu Vua để ăn quân đứng sau Vua.",
@@ -95,6 +98,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     id: "tan-cong-mo",
     course: "tactics",
     title: "Tấn công mở",
+    practice: "discoveredAttack",
     sections: [
       {
         text: "Tấn công mở: một quân di chuyển để mở đường cho quân khác phía sau tấn công. Nếu quân phía sau chiếu Vua (chiếu mở), quân vừa di chuyển gần như được tự do ăn bất cứ thứ gì.",
@@ -125,6 +129,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     id: "hang-cuoi",
     course: "tactics",
     title: "Chiếu hết hàng cuối",
+    practice: "backRankMate",
     sections: [
       {
         text: "Khi Vua nằm sau ba Tốt chưa đi, hàng cuối là điểm yếu: một Xe hoặc Hậu đi tới hàng cuối có thể chiếu hết. Cách phòng ngừa: đẩy một Tốt (ví dụ h3 hoặc h6) để Vua có “cửa sổ” thoát.",

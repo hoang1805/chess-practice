@@ -1,3 +1,5 @@
+import type { PuzzleTheme } from "@/data/puzzleThemes";
+
 export type Exercise = {
   fen: string;
   solution: string[]; // UCI, alternating sides, starting with the player
@@ -16,11 +18,13 @@ export type LessonSection = {
   claim?: "whiteWins" | "blackWins";
 };
 
-export type Course = "rules" | "tactics" | "mindset" | "endgame";
+export type Course = "rules" | "pieces" | "tactics" | "mindset" | "endgame";
 
 export type Lesson = {
   id: string;
   course: Course;
   title: string;
+  /** Puzzles on the same idea, offered at the end. */
+  practice?: PuzzleTheme;
   sections: LessonSection[];
 };

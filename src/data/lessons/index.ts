@@ -1,6 +1,7 @@
 import { Course, Lesson } from "@/types/lesson";
 import { ENDGAME_LESSONS } from "./endgame";
 import { MINDSET_LESSONS } from "./mindset";
+import { PIECES_LESSONS } from "./pieces";
 import { RULES_LESSONS } from "./rules";
 import { TACTICS_LESSONS } from "./tactics";
 
@@ -9,6 +10,11 @@ export const COURSES: { id: Course; title: string; description: string }[] = [
     id: "rules",
     title: "Luật chơi",
     description: "Cách đi của từng quân, nhập thành, chiếu hết và hòa",
+  },
+  {
+    id: "pieces",
+    title: "Tính chất quân & triển khai",
+    description: "Mỗi quân mạnh ở đâu, ra quân thế nào và đọc ý đồ đối thủ",
   },
   {
     id: "mindset",
@@ -30,6 +36,7 @@ export const COURSES: { id: Course; title: string; description: string }[] = [
 
 export const LESSONS: Lesson[] = [
   ...RULES_LESSONS,
+  ...PIECES_LESSONS,
   ...MINDSET_LESSONS,
   ...TACTICS_LESSONS,
   ...ENDGAME_LESSONS,

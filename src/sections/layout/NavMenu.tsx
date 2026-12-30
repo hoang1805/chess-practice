@@ -15,6 +15,7 @@ import {
 const MenuOptions = [
   { text: "Trang chủ", icon: "mdi:home", href: "/" },
   { text: "Học", icon: "mdi:school", href: "/learn" },
+  { text: "Giải thế cờ", icon: "mdi:puzzle", href: "/puzzles" },
   { text: "Khai cuộc", icon: "mdi:book-open-variant", href: "/openings" },
   { text: "Chơi", icon: "streamline:chess-pawn", href: "/play" },
   { text: "Tự luyện", icon: "mdi:swap-horizontal", href: "/practice" },

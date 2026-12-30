@@ -24,6 +24,18 @@ const SECTIONS = [
     text: "Luật chơi, chiến thuật, tư duy, tàn cuộc",
   },
   {
+    href: "/puzzles",
+    icon: "mdi:puzzle",
+    title: "Giải thế cờ",
+    text: "Hơn 1.000 bài theo chủ đề và trình độ",
+  },
+  {
+    href: "/practice",
+    icon: "mdi:swap-horizontal",
+    title: "Tự luyện",
+    text: "Tự đi hai bên, không cần bot",
+  },
+  {
     href: "/openings",
     icon: "mdi:book-open-variant",
     title: "Khai cuộc",
@@ -87,17 +99,6 @@ export default function Home() {
         fullWidth
       >
         {hasActiveGame ? "Tiếp tục ván đang dở" : "Chơi với bot"}
-      </Button>
-
-      <Button
-        component={NextLink}
-        href="/practice"
-        variant="contained"
-        color="secondary"
-        size="large"
-        fullWidth
-      >
-        Tự luyện (không cần bot)
       </Button>
 
       {nextLesson && (

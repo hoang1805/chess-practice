@@ -5,6 +5,7 @@ export const ENDGAME_LESSONS: Lesson[] = [
     id: "hau-chieu-het",
     course: "endgame",
     title: "Vua + Hậu chiếu hết Vua",
+    practice: "mateIn1",
     sections: [
       {
         text: "Cách làm: dùng Hậu thu hẹp vùng đi của Vua đối phương (đi Hậu cách Vua đối phương một nước Mã), đẩy nó dần ra mép bàn. Sau đó đưa Vua mình lại gần và chiếu hết. Cẩn thận: đừng để đối phương hết nước đi (hòa)!",
@@ -26,6 +27,7 @@ export const ENDGAME_LESSONS: Lesson[] = [
     id: "xe-chieu-het",
     course: "endgame",
     title: "Vua + Xe chiếu hết Vua",
+    practice: "mateIn2",
     sections: [
       {
         text: "Xe cắt Vua đối phương theo hàng hoặc cột, Vua mình tiến lại đối mặt Vua đối phương (hai Vua cách nhau một ô), rồi Xe chiếu theo hàng ngang hoặc cột dọc để đẩy nó lùi dần về mép bàn.",
@@ -62,6 +64,7 @@ export const ENDGAME_LESSONS: Lesson[] = [
     id: "tot-thong",
     course: "endgame",
     title: "Tốt thông và quy tắc ô vuông",
+    practice: "promotion",
     sections: [
       {
         text: "Tốt thông là Tốt không còn Tốt đối phương nào chặn ở phía trước hoặc ở hai cột bên cạnh. Tốt thông càng tiến xa càng nguy hiểm, nên hãy đẩy nó lên!",
