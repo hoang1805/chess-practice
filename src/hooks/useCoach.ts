@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DEFAULT_ENGINE, PRACTICE_DEPTH } from "@/constants";
+import { DEFAULT_ENGINE, PRACTICE_DEPTH, THREAT_DEPTH } from "@/constants";
 import { useEngine } from "@/hooks/useEngine";
 import { getMovesClassification } from "@/lib/engine/helpers/moveClassification";
 import { markTricky } from "@/lib/engine/helpers/trickyMove";
@@ -9,6 +9,7 @@ import { predictHuman } from "@/lib/maia/maiaClient";
 import { loadProfile } from "@/lib/storage";
 import { evalAfterMove } from "@/lib/evalAfterMove";
 import { explainMove } from "@/lib/explain/explainMove";
+import { Intent, opponentIntent, passFen } from "@/lib/explain/opponentIntent";
 import { planAdvice } from "@/lib/explain/planAdvice";
 import { CLASSIFICATION_VI } from "@/lib/explain/labels";
 import { finishedEval, moveLineUciToSan } from "@/lib/chess";
@@ -38,8 +39,13 @@ export const useCoach = (
   const [live, setLive] = useState<
     { fen: string; eval: PositionEval } | undefined
   >();
+  const [intent, setIntent] = useState<
+    { fen: string; value?: Intent } | undefined
+  >();
   const both = playerColor === "both";
 
+  // Positions asked only to see the opponent's threat ("what if I passed?").
+  const [passFens] = useState(() => new Set<string>());
   const queue = useMemo(
     () =>
       engine
@@ -48,7 +54,7 @@ export const useCoach = (
               finishedEval(fen) ??
               engine.evaluatePositionWithUpdate({
                 fen,
-                depth: PRACTICE_DEPTH,
+                depth: passFens.has(fen) ? THREAT_DEPTH : PRACTICE_DEPTH,
                 multiPv: 2,
                 setPartialEval: both
                   ? (e) => setLive({ fen, eval: e })
@@ -56,7 +62,7 @@ export const useCoach = (
               })
           )
         : null,
-    [engine, both]
+    [engine, both, passFens]
   );
 
   // The player's latest move, even after the bot has replied (the reply must not cancel it).
@@ -130,6 +136,33 @@ export const useCoach = (
       queue.prefetch(fen);
   }, [fen, queue, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // What the opponent's move is after. Waits for the verdict on your own move, which comes first.
+  const reply = history.at(-1);
+  useEffect(() => {
+    if (!enabled || !queue || busy || !reply) return;
+    if (game.turn() !== playerColor || game.isGameOver()) return;
+    let alive = true;
+    const pass = passFen(fen);
+    if (pass) passFens.add(pass);
+    const read = async (tries = 3): Promise<void> => {
+      try {
+        const [now, passed] = await queue.request(pass ? [fen, pass] : [fen]);
+        if (!alive) return;
+        const uci = reply.from + reply.to + (reply.promotion ?? "");
+        const value = opponentIntent(reply.before, uci, now, passed);
+        setIntent({ fen, value });
+      } catch {
+        // A hint asked meanwhile dropped the search: ask again.
+        if (alive && tries > 1) return read(tries - 1);
+        if (alive) setIntent({ fen });
+      }
+    };
+    read();
+    return () => {
+      alive = false;
+    };
+  }, [fen, queue, enabled, busy]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const evaluateCurrent = useCallback(async () => {
     if (!queue) return undefined;
     const keep = target ? [target.before, target.after] : [];
@@ -168,6 +201,8 @@ export const useCoach = (
     hint,
     plan,
     busy,
+    // undefined: still reading; value undefined: nothing to say.
+    intent: intent?.fen === fen ? intent : undefined,
     live: live?.fen === fen ? live.eval : undefined,
   };
 };

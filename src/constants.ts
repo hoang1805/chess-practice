@@ -77,3 +77,5 @@ export const PIECE_SETS = [
 
 // Stockfish depth for practice-mode feedback; tuned on the iPhone XS Max via /bench (plan Task 4).
 export const PRACTICE_DEPTH = 18;
+// Enough to see what the opponent threatens next, and quick on a phone.
+export const THREAT_DEPTH = 12;

@@ -119,8 +119,8 @@ export default function BoardContainer({
       return height > width ? width - 8 : Math.min(width - 8, height);
     }
 
-    // Practice games have the 64px coach strip above the board.
-    return Math.min(width - 300, height * 0.83 - (stripShown ? 72 : 0));
+    // Practice games have the 88px coach strip above the board.
+    return Math.min(width - 300, height * 0.83 - (stripShown ? 96 : 0));
   }, [screenSize, stripShown]);
 
   const [viewPly, setViewPly] = useAtom(viewPlyAtom);
@@ -140,7 +140,13 @@ export default function BoardContainer({
   const extraArrows = useMemo(
     () =>
       hintArrow && hintArrow.fen === gameFen && !viewing
-        ? [[hintArrow.from, hintArrow.to, "#81b64c"] as Arrow]
+        ? [
+            [
+              hintArrow.from,
+              hintArrow.to,
+              hintArrow.color ?? "#81b64c",
+            ] as Arrow,
+          ]
         : undefined,
     [hintArrow, gameFen, viewing]
   );

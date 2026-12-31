@@ -46,7 +46,8 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))(
       async () => {
         for (const s of lesson.sections) {
           const ex = s.exercise;
-          if (!ex?.goal) continue;
+          // In the pieces course every exercise has one best move, goal or not.
+          if (!ex || (!ex.goal && lesson.course !== "pieces")) continue;
           const a = await analyse(ex.fen);
           expect(a.bestmove, `best move for ${ex.fen}`).toBe(ex.solution[0]);
           if (ex.goal === "mate")

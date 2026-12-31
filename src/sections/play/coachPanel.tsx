@@ -31,7 +31,11 @@ export const useCoachPanel = () => {
   const inProgress = useAtomValue(isGameInProgressAtom);
   const enabled = mode === "practice" && inProgress;
   const setHintArrow = useSetAtom(hintArrowAtom);
-  const { feedback, hint, plan, busy } = useCoach(game, playerColor, enabled);
+  const { feedback, hint, plan, busy, intent } = useCoach(
+    game,
+    playerColor,
+    enabled
+  );
   const [hintText, setHintText] = useState<{
     fen: string;
     san?: string;
@@ -65,6 +69,11 @@ export const useCoachPanel = () => {
     setHintArrow({ fen, from: m.from, to: m.to });
   };
 
+  const threat = intent?.value?.threat;
+  const showThreat = threat
+    ? () => setHintArrow({ fen, ...threat, color: "#e5533d" })
+    : undefined;
+
   // Badge the player's latest move on the board while it is still the latest one.
   const lastMine = game
     .history({ verbose: true })
@@ -86,6 +95,14 @@ export const useCoachPanel = () => {
     showPlan,
     showHint,
     badge,
+    // One line about the opponent's last move, always there on your turn so the board never moves.
+    opponent: {
+      intent:
+        intent?.value?.intent ??
+        (myTurn && sans && !intent ? "Đang đọc ý đồ đối thủ…" : ""),
+      solutions: intent?.value?.solutions ?? [],
+      showThreat,
+    },
   };
 };
 
@@ -98,14 +115,14 @@ export function CoachStrip({
   coach: Pick<
     CoachPanelState,
     "enabled" | "feedback" | "busy" | "opening" | "planShown"
-  >;
+  > & { opponent?: CoachPanelState["opponent"] };
 }) {
   const [open, setOpen] = useState(false);
   // New verdict or plan: start collapsed so the board stays where the thumb expects it.
   const topic = coach.planShown ? "plan" : coach.feedback?.after;
   useEffect(() => setOpen(false), [topic]);
   if (!coach.enabled) return null;
-  const { feedback, busy, opening, planShown } = coach;
+  const { feedback, busy, opening, planShown, opponent } = coach;
 
   let icon: React.ReactNode = null;
   let title = "Huấn luyện viên";
@@ -137,11 +154,17 @@ export function CoachStrip({
   if (!planShown && opening.offCourse) lines = [opening.offCourse, ...lines];
   const extra =
     !planShown && opening.name ? [`Khai cuộc: ${opening.name}`] : [];
-  const canExpand = lines.length > 1 || extra.length > 0;
+  const solutions = opponent?.solutions ?? [];
+  const canExpand =
+    lines.length > 1 || extra.length > 0 || solutions.length > 0;
 
   return (
     <ButtonBase
-      onClick={() => canExpand && setOpen(!open)}
+      onClick={() => {
+        if (!canExpand) return;
+        if (!open) opponent?.showThreat?.();
+        setOpen(!open);
+      }}
       aria-expanded={canExpand ? open : undefined}
       aria-live="polite"
       sx={{
@@ -150,7 +173,7 @@ export function CoachStrip({
         textAlign: "left",
         px: 1.5,
         py: 1,
-        minHeight: 64,
+        minHeight: opponent ? 88 : 64,
         bgcolor: "background.paper",
         borderBottom: 1,
         borderColor: "divider",
@@ -177,6 +200,26 @@ export function CoachStrip({
         <Stack gap={0.5} mt={0.5}>
           {[...lines.slice(1), ...extra].map((l) => (
             <Typography key={l} variant="body2" color="text.secondary">
+              {l}
+            </Typography>
+          ))}
+        </Stack>
+      </Collapse>
+      {opponent && (
+        <Typography
+          variant="body2"
+          noWrap={!open}
+          mt={open ? 1 : 0}
+          minHeight={20}
+        >
+          {opponent.intent}
+        </Typography>
+      )}
+      {/* The answer only on tap, so you can look for it yourself first. */}
+      <Collapse in={open && solutions.length > 0}>
+        <Stack gap={0.5} mt={0.5}>
+          {solutions.map((l) => (
+            <Typography key={l} variant="body2" color="primary.light">
               {l}
             </Typography>
           ))}
